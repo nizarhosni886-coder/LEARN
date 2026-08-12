@@ -1,0 +1,331 @@
+// Domain types for BAC Master. These mirror the database schema.
+
+export type Role = 'student' | 'admin';
+
+export interface Profile {
+  id: string;
+  display_name: string;
+  role: Role;
+  avatar_url: string | null;
+  preferences: { theme: 'light' | 'dark' | 'system' };
+  target_bac_date: string | null;
+  target_score: number | null;
+  available_days: number[];
+  hours_per_day: number;
+  preferred_subject_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Subject {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  color: string | null;
+  icon: string | null;
+  sort_order: number;
+  is_active: boolean;
+  is_demo: boolean;
+}
+
+export interface Chapter {
+  id: string;
+  subject_id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  is_demo: boolean;
+}
+
+export interface Topic {
+  id: string;
+  chapter_id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  is_demo: boolean;
+}
+
+export interface Concept {
+  id: string;
+  topic_id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  is_demo: boolean;
+}
+
+export interface Skill {
+  id: string;
+  concept_id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  is_demo: boolean;
+}
+
+export interface Lesson {
+  id: string;
+  concept_id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  sort_order: number;
+  estimated_minutes: number;
+  is_demo: boolean;
+}
+
+export type BlockType =
+  | 'heading'
+  | 'explanation'
+  | 'formula'
+  | 'image'
+  | 'interactive_graph'
+  | 'interactive_simulation'
+  | 'worked_example'
+  | 'question'
+  | 'prediction'
+  | 'summary'
+  | 'checkpoint';
+
+export interface LessonBlock {
+  id: string;
+  lesson_id: string;
+  block_type: BlockType;
+  sort_order: number;
+  data: Record<string, unknown>;
+  is_demo: boolean;
+}
+
+export type QuestionType =
+  | 'multiple_choice'
+  | 'numeric'
+  | 'text'
+  | 'true_false'
+  | 'multi_part';
+
+export interface Exercise {
+  id: string;
+  concept_id: string | null;
+  skill_id: string | null;
+  subject_id: string | null;
+  question_type: QuestionType;
+  difficulty: number;
+  source_id: string | null;
+  source_year: number | null;
+  bac_status: string | null;
+  estimated_seconds: number;
+  tags: string[];
+  prerequisite_skill_ids: string[];
+  body: string;
+  figures: unknown[];
+  config: Record<string, unknown>;
+  solution: string | null;
+  solution_steps: string[];
+  hints: string[];
+  common_mistakes: string[];
+  is_demo: boolean;
+}
+
+export interface LessonProgress {
+  id: string;
+  user_id: string;
+  lesson_id: string;
+  status: 'not_started' | 'in_progress' | 'completed';
+  completion_pct: number;
+  last_block_index: number;
+  last_accessed_at: string | null;
+  completed_at: string | null;
+}
+
+export interface ConceptMastery {
+  id: string;
+  user_id: string;
+  concept_id: string;
+  mastery_score: number;
+  attempts: number;
+  correct: number;
+  hints_used: number;
+  last_attempted_at: string | null;
+  first_attempted_at: string | null;
+}
+
+export interface Mistake {
+  id: string;
+  user_id: string;
+  exercise_id: string;
+  concept_id: string | null;
+  skill_id: string | null;
+  category: string;
+  description: string | null;
+  user_answer: unknown;
+  resolved: boolean;
+  resolved_at: string | null;
+  attempt_count: number;
+  last_made_at: string;
+  created_at: string;
+}
+
+export interface ReviewItem {
+  id: string;
+  user_id: string;
+  concept_id: string;
+  last_reviewed_at: string | null;
+  next_review_at: string;
+  review_count: number;
+  confidence: number;
+  mastery: number;
+}
+
+export interface PracticeSession {
+  id: string;
+  user_id: string;
+  mode: string;
+  config: Record<string, unknown>;
+  concept_ids: string[];
+  total_questions: number;
+  answered: number;
+  correct: number;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface ExerciseAttempt {
+  id: string;
+  user_id: string;
+  exercise_id: string;
+  concept_id: string | null;
+  is_correct: boolean;
+  answer: unknown;
+  hints_used: number;
+  time_spent_seconds: number;
+  session_id: string | null;
+  mistake_id: string | null;
+  created_at: string;
+}
+
+export interface StudyPlan {
+  id: string;
+  user_id: string;
+  name: string;
+  target_date: string | null;
+  target_score: number | null;
+  hours_per_day: number;
+  available_days: number[];
+  preferred_subject_ids: string[];
+}
+
+export interface StudyTask {
+  id: string;
+  plan_id: string;
+  user_id: string;
+  title: string;
+  subject_id: string | null;
+  concept_id: string | null;
+  task_type: string;
+  estimated_minutes: number;
+  difficulty: number;
+  scheduled_date: string | null;
+  sort_order: number;
+  is_completed: boolean;
+  completed_at: string | null;
+  reason: string | null;
+}
+
+export interface StudyLog {
+  id: string;
+  user_id: string;
+  study_date: string;
+  study_time_seconds: number;
+  questions_answered: number;
+  lessons_completed: number;
+}
+
+export interface Achievement {
+  id: string;
+  user_id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  icon: string | null;
+  earned_at: string;
+}
+
+export interface ExamSet {
+  id: string;
+  subject_id: string | null;
+  title: string;
+  year: number | null;
+  section: string | null;
+  category: string | null;
+  time_limit_minutes: number | null;
+  total_marks: number;
+  instructions: string | null;
+  source_id: string | null;
+  is_demo: boolean;
+}
+
+export interface ExamSection {
+  id: string;
+  exam_id: string;
+  title: string;
+  instructions: string | null;
+  sort_order: number;
+  marks: number;
+}
+
+export interface ExamQuestion {
+  id: string;
+  section_id: string;
+  exercise_id: string | null;
+  title: string | null;
+  body: string;
+  question_type: string;
+  marks: number;
+  sort_order: number;
+  config: Record<string, unknown>;
+  figures: unknown[];
+}
+
+export interface ExamSubquestion {
+  id: string;
+  question_id: string;
+  label: string;
+  body: string | null;
+  question_type: string;
+  marks: number;
+  sort_order: number;
+  config: Record<string, unknown>;
+  solution: string | null;
+  hints: string[];
+}
+
+export interface ExamAttempt {
+  id: string;
+  user_id: string;
+  exam_id: string;
+  mode: 'study' | 'exam';
+  status: 'in_progress' | 'completed' | 'abandoned';
+  score: number | null;
+  percentage: number | null;
+  time_used_seconds: number;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface ExamAnswer {
+  id: string;
+  attempt_id: string;
+  user_id: string;
+  question_id: string | null;
+  subquestion_id: string | null;
+  answer: unknown;
+  is_correct: boolean | null;
+  marks_awarded: number;
+  time_spent_seconds: number;
+}
