@@ -3,9 +3,11 @@ import type { ConceptMastery } from '@/types';
 
 export interface ConceptTreeNode {
   conceptId: string;
+  conceptSlug: string;
   conceptName: string;
   topicId: string;
   chapterId: string;
+  chapterName: string;
   subjectId: string;
   subjectName: string;
 }
@@ -17,27 +19,30 @@ const CACHE_MS = 5 * 60 * 1000;
 export async function fetchConceptTree(force = false): Promise<ConceptTreeNode[]> {
   if (!force && cache && Date.now() - cacheTime < CACHE_MS) return cache;
 
-  const { data: concepts, error: cErr } = await supabase.from('concepts').select('id, name, topic_id');
+  const { data: concepts, error: cErr } = await supabase.from('concepts').select('id, slug, name, topic_id');
   if (cErr) throw cErr;
   const { data: topics, error: tErr } = await supabase.from('topics').select('id, chapter_id');
   if (tErr) throw tErr;
-  const { data: chapters, error: chErr } = await supabase.from('chapters').select('id, subject_id');
+  const { data: chapters, error: chErr } = await supabase.from('chapters').select('id, name, subject_id');
   if (chErr) throw chErr;
   const { data: subjects, error: sErr } = await supabase.from('subjects').select('id, name');
   if (sErr) throw sErr;
 
   const topicMap = new Map((topics ?? []).map((t) => [t.id, t.chapter_id]));
-  const chapterMap = new Map((chapters ?? []).map((c) => [c.id, c.subject_id]));
+  const chapterMap = new Map((chapters ?? []).map((c) => [c.id, { subjectId: c.subject_id, name: c.name }]));
   const subjectMap = new Map((subjects ?? []).map((s) => [s.id, s.name]));
 
   cache = (concepts ?? []).map((c) => {
     const chapterId = topicMap.get(c.topic_id) ?? '';
-    const subjectId = chapterMap.get(chapterId) ?? '';
+    const chapterInfo = chapterMap.get(chapterId);
+    const subjectId = chapterInfo?.subjectId ?? '';
     return {
       conceptId: c.id,
+      conceptSlug: c.slug,
       conceptName: c.name,
       topicId: c.topic_id,
       chapterId,
+      chapterName: chapterInfo?.name ?? '',
       subjectId,
       subjectName: subjectMap.get(subjectId) ?? '',
     };
@@ -59,6 +64,23 @@ export function buildConceptMaps(tree: ConceptTreeNode[]) {
   });
 
   return { conceptNames, conceptSubjects, subjectConcepts };
+}
+
+export function buildChapterConceptMap(tree: ConceptTreeNode[]): Record<string, string[]> {
+  const map: Record<string, string[]> = {};
+  tree.forEach((n) => {
+    if (!map[n.chapterId]) map[n.chapterId] = [];
+    map[n.chapterId].push(n.conceptId);
+  });
+  return map;
+}
+
+export function buildChapterNames(tree: ConceptTreeNode[]): Record<string, string> {
+  const map: Record<string, string> = {};
+  tree.forEach((n) => {
+    map[n.chapterId] = n.chapterName;
+  });
+  return map;
 }
 
 export function subjectMasteryStats(

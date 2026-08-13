@@ -42,7 +42,7 @@ export class MockAIProvider implements AIProvider {
 
   async chat(messages: TutorMessage[], context?: TutorContext): Promise<string> {
     const last = [...messages].reverse().find((m) => m.role === 'user');
-    if (!last) return 'Pose-moi une question sur les mathématiques ou la physique du programme.';
+    if (!last) return 'Pose-moi une question sur le programme (Math, Physique, TIC ou langues).';
 
     const topic = pickTopic(last.content);
     if (topic && RESPONSES[topic]) {

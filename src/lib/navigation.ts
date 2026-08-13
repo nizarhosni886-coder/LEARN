@@ -1,4 +1,5 @@
 import {
+  Terminal,
   LayoutDashboard,
   BookOpen,
   Pencil,
@@ -24,6 +25,7 @@ const baseNav: NavItem[] = [
   { label: 'nav.dashboard', path: '/dashboard', icon: LayoutDashboard, match: '/dashboard' },
   { label: 'nav.learn', path: '/learn', icon: BookOpen, match: '/learn' },
   { label: 'nav.practice', path: '/practice', icon: Pencil, match: '/practice' },
+  { label: 'nav.lab', path: '/lab', icon: Terminal, match: '/lab' },
   { label: 'nav.exams', path: '/exams', icon: FileText, match: '/exams' },
   { label: 'nav.review', path: '/review', icon: RefreshCw, match: '/review' },
   { label: 'nav.progress', path: '/progress', icon: BarChart3, match: '/progress' },

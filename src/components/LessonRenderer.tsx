@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Lightbulb, HelpCircle, Sparkles } from 'lucide-react';
 import type { LessonBlock } from '@/types';
-import { InteractiveGraph, InteractiveSimulation } from '@/components/Visualizations';
+import { LazyInteractiveGraph, LazyInteractiveSimulation } from '@/components/viz/LazyViz';
 import { MathText } from '@/components/MathText';
 import { checkMultipleChoice, checkNumeric, checkTrueFalse } from '@/lib/answers';
 import { recordConceptPractice } from '@/lib/data';
@@ -18,12 +18,34 @@ function ExplanationBlock({ data }: { data: Record<string, unknown> }) {
 
 function FormulaBlock({ data }: { data: Record<string, unknown> }) {
   return (
-    <div className="rounded-xl bg-surface-muted px-5 py-4 my-3 space-y-2">
-      <div className="font-mono text-base text-content text-center"><MathText block>{data.text as string}</MathText></div>
-      {Boolean(data.meaning) && <p className="text-sm text-content-muted"><strong>Signification :</strong> <MathText>{String(data.meaning)}</MathText></p>}
-      {Boolean(data.variables) && <p className="text-sm text-content-muted"><strong>Variables :</strong> <MathText>{String(data.variables)}</MathText></p>}
-      {Boolean(data.conditions) && <p className="text-sm text-content-muted"><strong>Conditions :</strong> <MathText>{String(data.conditions)}</MathText></p>}
-      {Boolean(data.manipulation) && <p className="text-sm text-content-muted"><strong>Utilisation :</strong> <MathText>{String(data.manipulation)}</MathText></p>}
+    <div className="formula-card">
+      <div className="formula-card__expression">
+        <MathText mode="display">{data.text as string}</MathText>
+      </div>
+      {Boolean(data.meaning) && (
+        <p className="formula-card__meta">
+          <strong>Signification :</strong>{' '}
+          <MathText as="span">{String(data.meaning)}</MathText>
+        </p>
+      )}
+      {Boolean(data.variables) && (
+        <p className="formula-card__meta">
+          <strong>Variables :</strong>{' '}
+          <MathText as="span">{String(data.variables)}</MathText>
+        </p>
+      )}
+      {Boolean(data.conditions) && (
+        <p className="formula-card__meta">
+          <strong>Conditions :</strong>{' '}
+          <MathText as="span">{String(data.conditions)}</MathText>
+        </p>
+      )}
+      {Boolean(data.manipulation) && (
+        <p className="formula-card__meta">
+          <strong>Utilisation :</strong>{' '}
+          <MathText as="span">{String(data.manipulation)}</MathText>
+        </p>
+      )}
     </div>
   );
 }
@@ -59,11 +81,41 @@ function RecognitionGuideBlock({ data }: { data: Record<string, unknown> }) {
 
 function SourceReferenceBlock({ data }: { data: Record<string, unknown> }) {
   return (
-    <div className="rounded-xl border border-border bg-surface-muted/50 px-4 py-3 my-4 text-xs text-content-muted">
-      <p className="font-medium text-content mb-1">Référence curriculum</p>
-      <p>{data.document as string}</p>
-      <p>{data.pages as string}</p>
+    <div className="rounded-xl border border-dashed border-border px-4 py-3 my-3 text-sm text-content-muted">
+      {Boolean(data.document) && <p className="font-medium text-content mb-1">Référence curriculum</p>}
+      {Boolean(data.document) && <p>{data.document as string}</p>}
+      {Boolean(data.pages) && <p>{data.pages as string}</p>}
+      <MathText>{String(data.text ?? '')}</MathText>
       {Boolean(data.note) && <p className="mt-1 italic">{data.note as string}</p>}
+    </div>
+  );
+}
+
+function GenericSubjectBlock({ data, label }: { data: Record<string, unknown>; label: string }) {
+  const { t } = useI18n();
+  const text = (data.text as string) ?? (data.title as string) ?? '';
+  const note = data.note as string | undefined;
+  return (
+    <div className="card p-5 my-4 border-l-4 border-secondary-500">
+      <h4 className="font-semibold text-content mb-2">{label}</h4>
+      {text && <p className="text-sm text-content-muted"><MathText>{text}</MathText></p>}
+      {note && <p className="text-xs text-content-subtle mt-2 italic">{note}</p>}
+      {Array.isArray(data.items) && data.items.length === 0 && (
+        <p className="text-xs text-content-subtle mt-2">{t('subjects.contentPending')}</p>
+      )}
+    </div>
+  );
+}
+
+function LabInstructionsBlock({ data }: { data: Record<string, unknown> }) {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/20 p-4 my-4">
+      <h4 className="font-semibold text-teal-800 dark:text-teal-300 mb-2">{t('subjects.labInstructions')}</h4>
+      <p className="text-sm text-content-muted"><MathText>{String(data.text ?? '')}</MathText></p>
+      <a href="#/lab" className="inline-block text-sm text-teal-700 dark:text-teal-300 font-medium mt-3 hover:underline">
+        → {t('lab.title')}
+      </a>
     </div>
   );
 }
@@ -83,7 +135,7 @@ function WorkedExampleBlock({ data }: { data: Record<string, unknown> }) {
             <span className="flex-shrink-0 w-5 h-5 rounded-full bg-surface-muted flex items-center justify-center text-xs font-semibold text-content">
               {i + 1}
             </span>
-            <span className="pt-0.5">{step}</span>
+            <span className="pt-0.5"><MathText as="span">{step}</MathText></span>
           </li>
         ))}
       </ol>
@@ -97,13 +149,13 @@ function InteractiveGraphBlock({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="card p-5 my-4">
       <h4 className="font-semibold text-content mb-3">{data.title as string}</h4>
-      <InteractiveGraph config={config} />
+      <LazyInteractiveGraph config={config} />
       {Array.isArray(data.annotations) && (data.annotations as string[]).length > 0 && (
         <ul className="mt-3 space-y-1">
           {(data.annotations as string[]).map((note, i) => (
             <li key={i} className="text-xs text-content-muted flex gap-2">
               <span className="text-primary-500">•</span>
-              {note}
+              <MathText as="span">{note}</MathText>
             </li>
           ))}
         </ul>
@@ -118,13 +170,13 @@ function InteractiveSimulationBlock({ data }: { data: Record<string, unknown> })
   return (
     <div className="card p-5 my-4">
       <h4 className="font-semibold text-content mb-3">{data.title as string}</h4>
-      <InteractiveSimulation config={config} />
+      <LazyInteractiveSimulation config={config} />
       {Array.isArray(data.annotations) && (data.annotations as string[]).length > 0 && (
         <ul className="mt-3 space-y-1">
           {(data.annotations as string[]).map((note, i) => (
             <li key={i} className="text-xs text-content-muted flex gap-2">
               <span className="text-secondary-500">•</span>
-              {note}
+              <MathText as="span">{note}</MathText>
             </li>
           ))}
         </ul>
@@ -141,13 +193,13 @@ function PredictionBlock({ data }: { data: Record<string, unknown> }) {
         <HelpCircle className="w-4 h-4 text-primary-500" />
         <span className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">Predict</span>
       </div>
-      <p className="text-content mb-3">{data.question as string}</p>
+      <p className="text-content mb-3"><MathText>{data.question as string}</MathText></p>
       {!revealed ? (
         <button onClick={() => setRevealed(true)} className="btn-secondary text-sm">
-          <Lightbulb className="w-4 h-4" /> Reveal hint
+          <Lightbulb className="w-4 h-4" /> Révéler l'indice
         </button>
       ) : (
-        <p className="text-sm text-content-muted italic">{data.hint as string}</p>
+        <p className="text-sm text-content-muted italic"><MathText>{data.hint as string}</MathText></p>
       )}
     </div>
   );
@@ -162,7 +214,7 @@ function SummaryBlock({ data }: { data: Record<string, unknown> }) {
         {points.map((point, i) => (
           <li key={i} className="flex gap-2 text-sm text-content-muted">
             <CheckCircle2 className="w-4 h-4 text-secondary-500 flex-shrink-0 mt-0.5" />
-            {point}
+            <MathText as="span">{point}</MathText>
           </li>
         ))}
       </ul>
@@ -238,7 +290,7 @@ function QuestionBlock({ data, isCheckpoint = false, conceptId }: { data: Record
                 submitted && answer === i && i !== data.correctIndex ? 'border-error-500 bg-error-50 dark:bg-error-500/10' : ''
               }`}
             >
-              {opt}
+              <MathText as="span">{opt}</MathText>
             </button>
           ))}
         </div>
@@ -281,7 +333,9 @@ function QuestionBlock({ data, isCheckpoint = false, conceptId }: { data: Record
           <p className={`font-semibold ${result.correct ? 'text-success-700 dark:text-success-400' : 'text-error-700 dark:text-error-400'}`}>
             {result.correct ? 'Correct!' : 'Not quite right.'}
           </p>
-          {result.explanation && <p className="text-sm text-content-muted mt-1">{result.explanation}</p>}
+          {result.explanation && (
+            <p className="text-sm text-content-muted mt-1"><MathText>{result.explanation}</MathText></p>
+          )}
         </div>
       )}
 
@@ -295,7 +349,8 @@ function QuestionBlock({ data, isCheckpoint = false, conceptId }: { data: Record
           )}
           {hints.slice(0, hintsShown).map((hint, i) => (
             <p key={i} className="text-sm text-content-muted mt-2 italic animate-fade-in">
-              <span className="text-accent-500">Hint {i + 1}:</span> {hint}
+              <span className="text-accent-500">Indice {i + 1}:</span>{' '}
+              <MathText as="span">{hint}</MathText>
             </p>
           ))}
         </div>
@@ -351,6 +406,28 @@ export function LessonRenderer({
             return <RecognitionGuideBlock key={block.id} data={block.data} />;
           case 'source_reference':
             return <SourceReferenceBlock key={block.id} data={block.data} />;
+          case 'vocabulary':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Vocabulaire" />;
+          case 'grammar_rule':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Grammaire" />;
+          case 'reading_passage':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Compréhension" />;
+          case 'writing_prompt':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Expression écrite" />;
+          case 'model_answer':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Modèle de réponse" />;
+          case 'correction_rubric':
+            return <GenericSubjectBlock key={block.id} data={block.data} label="Grille de correction" />;
+          case 'diagram':
+          case 'definition':
+          case 'algorithm_trace':
+          case 'pseudo_code':
+            return <GenericSubjectBlock key={block.id} data={block.data} label={block.block_type.replace(/_/g, ' ')} />;
+          case 'lab_instructions':
+            return <LabInstructionsBlock key={block.id} data={block.data} />;
+          case 'code_starter':
+          case 'test_spec':
+            return <GenericSubjectBlock key={block.id} data={block.data} label={block.block_type.replace(/_/g, ' ')} />;
           default:
             return null;
         }

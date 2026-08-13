@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "Série lycée — Suites (import externe)",
+  "job_type": "exercises",
+  "source": {
+    "name": "Lycée pilote — Série Suites",
+    "type": "lycee",
+    "source_type": "series",
+    "url": "https://example.tn/series/suites-01",
+    "year": 2024,
+    "author": "Prof. Demo",
+    "verification_state": "unknown",
+    "extraction_status": "extracted",
+    "permission_notes": "Contenu démo — remplacer par une source réelle avec droits clarifiés."
+  },
+  "exercises": [
+    {
+      "slug": "lycee-suite-01",
+      "subject_slug": "mathematiques",
+      "concept_slug": "suite-arithmetique",
+      "question_type": "numeric",
+      "difficulty": 2,
+      "body": "Une suite arithmétique $(u_n)$ vérifie $u_3 = 11$ et $u_7 = 23$. Calcule la raison $r$.",
+      "config": { "answer": "3", "tolerance": 0.01 },
+      "solution": "$u_7 - u_3 = 4r = 12$ donc $r = 3$.",
+      "hints": ["Utilise $u_n = u_0 + nr$."],
+      "source_type": "series",
+      "original_title": "Série Suites — Exercice 1",
+      "document_page": "p. 2"
+    },
+    {
+      "slug": "lycee-limite-01",
+      "subject_slug": "mathematiques",
+      "question_type": "numeric",
+      "difficulty": 3,
+      "body": "Calcule $\\lim_{n \\to +\\infty} \\dfrac{5n + 2}{n - 1}$.",
+      "config": { "answer": "5", "tolerance": 0.01 },
+      "solution": "Limite = 5 (degrés égaux).",
+      "source_type": "lycee",
+      "original_title": "Série Suites — Exercice 2"
+    }
+  ]
+}

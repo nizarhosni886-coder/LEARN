@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Award, Target, RefreshCw, Pencil, CheckCircle2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Award, Target, RefreshCw, Pencil, CheckCircle2, X, GitBranch, Play, RotateCcw, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import {
   fetchSubjects, fetchLessonProgress, fetchConceptMastery,
   fetchMistakes, fetchRecentAttempts, fetchAchievements, fetchStudyLog, computeStreak,
-  fetchLessonById, fetchReviewItems, fetchExamSets,
+  fetchLessonById, fetchReviewItems, fetchExamSets, fetchConceptPrerequisites,
 } from '@/lib/data';
 import { fetchConceptTree, buildConceptMaps, subjectMasteryStats } from '@/lib/conceptTree';
-import { generateTodayPlan } from '@/lib/recommendations';
+import { generateTodayPlan, generateNextBestAction } from '@/lib/recommendations';
 import type { Subject, LessonProgress, ConceptMastery, Mistake, ExerciseAttempt, Achievement, Lesson, Concept } from '@/types';
 import { ProgressRing, StatPill, masteryLabel } from '@/components/ui/Mastery';
 import { EmptyState, LoadingState, ErrorState } from '@/components/ui/Feedback';
@@ -33,6 +33,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
   const [subjectNames, setSubjectNames] = useState<Record<string, string>>({});
   const [reviewItems, setReviewItems] = useState<Awaited<ReturnType<typeof fetchReviewItems>>>([]);
   const [exams, setExams] = useState<Awaited<ReturnType<typeof fetchExamSets>>>([]);
+  const [conceptPrerequisites, setConceptPrerequisites] = useState<Awaited<ReturnType<typeof fetchConceptPrerequisites>>>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -44,7 +45,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
         setConceptSubjects(maps.conceptSubjects);
         setSubjectConcepts(maps.subjectConcepts);
 
-        const [subs, progress, mast, mists, attempts, achs, logs, reviews, examList] = await Promise.all([
+        const [subs, progress, mast, mists, attempts, achs, logs, reviews, examList, prereqEdges] = await Promise.all([
           fetchSubjects(),
           fetchLessonProgress(user.id),
           fetchConceptMastery(user.id),
@@ -54,6 +55,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
           fetchStudyLog(user.id, 60),
           fetchReviewItems(user.id),
           fetchExamSets(),
+          fetchConceptPrerequisites(),
         ]);
         setSubjects(subs);
         setSubjectNames(Object.fromEntries(subs.map((s) => [s.id, s.name])));
@@ -65,6 +67,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
         setStreak(computeStreak(logs));
         setReviewItems(reviews);
         setExams(examList);
+        setConceptPrerequisites(prereqEdges);
 
         const inProgress = progress
           .filter((p) => p.status === 'in_progress' || p.status === 'completed')
@@ -93,7 +96,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
   const greeting = h < 12 ? t('dashboard.greetingMorning') : h < 18 ? t('dashboard.greetingAfternoon') : t('dashboard.greetingEvening');
 
   const weakMastery = mastery.filter((m) => m.mastery_score < 60).sort((a, b) => a.mastery_score - b.mastery_score);
-  const todayTasks = generateTodayPlan({
+  const planInput = {
     mastery,
     mistakes,
     reviewItems,
@@ -104,9 +107,24 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
     subjectNames,
     conceptSubjects,
     demoExams: exams,
-  });
+    conceptPrerequisites: conceptPrerequisites.map((e) => ({
+      concept_id: e.concept_id,
+      prerequisite_concept_id: e.prerequisite_concept_id,
+      strength: e.strength,
+    })),
+  };
+  const todayTasks = generateTodayPlan(planInput);
+  const nextAction = generateNextBestAction(planInput);
 
-  const taskIcons = { review: RefreshCw, learn: BookOpen, practice: Pencil, challenge: Target };
+  const taskIcons = {
+    review: RefreshCw,
+    learn: BookOpen,
+    practice: Pencil,
+    challenge: Target,
+    prerequisite: GitBranch,
+    recovery: RotateCcw,
+    mistake: AlertTriangle,
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -127,6 +145,25 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
         <div className="card p-4"><StatPill icon="check" label={t('dashboard.questionsSolved')} value={streak.totalQuestions} color="primary" /></div>
         <div className="card p-4"><StatPill icon="trending" label={t('dashboard.studyTime')} value={`${Math.round(streak.totalTime / 60)}m`} color="success" /></div>
       </div>
+
+      {nextAction && (
+        <button
+          onClick={() => onNavigate(nextAction.action)}
+          className="card p-5 w-full text-left hover:border-primary-300 dark:hover:border-primary-500/30 hover:shadow-md transition-all group border-2 border-primary-200 dark:border-primary-500/20"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-primary-600 flex items-center justify-center text-white flex-shrink-0">
+              <Play className="w-6 h-6" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">{t('diagnostics.nextAction')}</p>
+              <p className="font-semibold text-content mt-0.5">{nextAction.title}</p>
+              <p className="text-sm text-content-muted mt-1">{nextAction.reason}</p>
+            </div>
+            <ArrowRight className="w-5 h-5 text-content-subtle group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
+          </div>
+        </button>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">

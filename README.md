@@ -1,29 +1,23 @@
 # BAC Master
 
-Plateforme interactive de préparation au **Baccalauréat Informatique** (Tunisie) — Mathématiques & Physique.
+Plateforme interactive de préparation au **Baccalauréat** (Tunisie) — Mathématiques, Physique, TIC, langues vivantes.
 
-> **Important :** le contenu fourni est **démo / pédagogique**, clairement marqué `is_demo`. Aucun sujet officiel du BAC n'est fabriqué. Tu peux importer du contenu réel plus tard via l'admin JSON ou SQL.
+> **Important :** le contenu fourni est **démo / pédagogique**, clairement marqué `is_demo`. Aucun sujet officiel du BAC n'est fabriqué. Tu peux importer du contenu réel via l'admin JSON, SQL ou le pipeline d'ingestion externe.
 
 ## Stack
 
 - React 18 + TypeScript + Vite + Tailwind
 - Supabase (Auth, PostgreSQL, RLS)
 - KaTeX pour les formules
-- Canvas pour graphiques et simulations
+- Canvas pour graphiques, simulations et labo code (Pyodide)
 
 ## Démarrage rapide
 
 ### 1. Supabase
 
 1. Crée un projet sur [supabase.com](https://supabase.com)
-2. Dans **SQL Editor**, exécute les migrations dans l'ordre :
-   - `supabase/migrations/20260812232257_00_profiles.sql`
-   - `supabase/migrations/20260812232324_01_content_taxonomy.sql`
-   - `supabase/migrations/20260812232408_02_user_data.sql`
-   - `supabase/migrations/20260812232424_03_exam_system.sql`
-   - `supabase/migrations/20260812233000_04_admin_policies.sql`
-3. Exécute le seed démo : `supabase/seed.sql`
-4. (Optionnel) Promouvoir un admin :
+2. Applique les migrations dans `supabase/migrations/` (ordre numérique `00` → `16`)
+3. (Optionnel) Promouvoir un admin :
    ```sql
    UPDATE profiles SET role = 'admin' WHERE id = 'TON_USER_UUID';
    ```
@@ -33,8 +27,6 @@ Plateforme interactive de préparation au **Baccalauréat Informatique** (Tunisi
 ```bash
 cp .env.example .env
 ```
-
-Renseigne :
 
 ```
 VITE_SUPABASE_URL=https://xxx.supabase.co
@@ -49,7 +41,7 @@ VITE_AI_API_KEY=sk-...
 VITE_AI_MODEL=gpt-4o-mini
 ```
 
-Sans clé API, le **tuteur démo** (Socratique, sans réponses complètes immédiates) est actif.
+Sans clé API, le **tuteur démo** (Socratique) est actif.
 
 ### 3. Installation & lancement
 
@@ -60,11 +52,12 @@ npm run dev
 
 Ouvre `http://localhost:5173` — crée un compte élève.
 
-### 4. Build production
+### 4. Build & tests
 
 ```bash
-npm run typecheck
+npm run typecheck   # peut signaler des erreurs TS pré-existantes
 npm run build
+npm run test
 npm run preview
 ```
 
@@ -72,57 +65,66 @@ npm run preview
 
 | Module | Description |
 |--------|-------------|
-| **Tableau de bord** | Plan du jour (règles adaptatives), séries, points faibles |
-| **Apprendre** | Leçons modulaires (graphiques, simulations, checkpoints) |
-| **Pratique** | 6 modes, hints progressifs, solution complète sur demande |
-| **Examens BAC** | Mode étude / examen, structure multi-parties |
+| **Tableau de bord** | Plan du jour, séries, points faibles, préparation BAC |
+| **Apprendre** | Leçons modulaires, graphiques interactifs, simulations physiques |
+| **Pratique** | Collections d'exercices, hints progressifs, prérequis |
+| **Labo code** | Exercices Python / Web (Pyodide + iframe sandbox) |
+| **Examens BAC** | Mode étude / examen, architecture multi-parties |
 | **Révision** | Répétition espacée |
 | **Erreurs** | Suivi structuré + session ciblée |
-| **Progression** | Maîtrise par concept, graphiques |
+| **Progression** | Maîtrise par concept, graph de connaissances |
 | **Planificateur** | Plan éditable lié aux objectifs BAC |
 | **Tuteur IA** | Interface + `AIProvider` (mock ou API) |
-| **Admin** | Stats, liste contenu, import JSON |
+| **Outils d'étude** | Calculatrice, convertisseur d'unités, bloc-notes |
+| **Multilingue** | UI en fr / en / ar / de / ru ; contenu par matière |
+| **Admin** | Revue contenu, import JSON, diagnostics enseignant |
 
-## Import de contenu réel
-
-### Via Admin (recommandé)
-
-1. Connecte-toi avec un compte `admin`
-2. Va dans **Administration → Import JSON**
-3. Colle un fichier conforme à `docs/import-schema.example.json`
-
-### Via SQL
-
-Ajoute des lignes dans les tables `subjects`, `chapters`, … avec `is_demo = false` et une `source_id` pointant vers `sources`.
-
-### PDF officiels
-
-**Non implémenté volontairement.** Quand tu as des PDF de cours officiels, envoie les liens — on pourra construire un pipeline d'ingestion qui remplit les tables structurées (pas un lecteur PDF).
-
-## Architecture clé
+## Architecture (phases E → M)
 
 ```
 src/
-  lib/
-    mastery.ts       # Calcul de maîtrise (heuristique)
-    adaptive.ts      # Sélection d'exercices
-    review.ts        # Répétition espacée
-    recommendations.ts
-    achievements.ts
-    ai/provider.ts   # Mock + HTTP provider
-    import/          # Import JSON
+  pages/              # Routes lazy-loadées (lazy-pages.tsx)
   components/
-    ExerciseRunner.tsx
-    LessonRenderer.tsx
-    Visualizations.tsx
-    MathText.tsx
+    LessonRenderer    # Leçons → LazyViz / LazySim
+    lab/              # CodeEditor, CodeExerciseRunner
+    tools/            # StudyToolsDock (calculatrice, scratchpad)
+    a11y/             # SkipLink, ARIA
+  lib/
+    viz/              # Graphiques math (expression parser, canvas)
+    sim/              # Labo physique (RC, RLC, ondes, projectile…)
+    sandbox/          # Exécution Python/Web isolée
+    import/           # Ingestion JSON externe + tagging
+    prerequisiteGraph # Graphe de prérequis
+    cache.ts          # TTL cache Supabase reads
+    env.ts            # Validation variables client
+    locale.ts         # Locales UI vs contenu
+  i18n/               # fr (base) + en/ar/de/ru overrides
+  content/            # Curriculum, BAC exams, TIC, langues
+supabase/migrations/  # Schéma complet (profiles → code_lab)
+docs/SECURITY.md      # RLS, sandbox, checklist prod
 ```
 
-## Contenu démo inclus
+### Performance (Phase M)
 
-- 2 matières : Mathématiques, Physique
-- 4 leçons interactives (limites, tangente, projectile, Ohm)
-- 6 exercices + 1 examen démo multi-parties
+- **Code splitting** : pages, viz/sim, study tools via `React.lazy` + `manualChunks` Vite
+- **Cache** : `fetchSubjects()` et autres lectures lourdes via `cachedFetch`
+- **Lazy viz** : graphiques et simulations chargés à la demande dans les leçons
+
+### Sécurité
+
+Voir [`docs/SECURITY.md`](docs/SECURITY.md) — RLS, isolation sandbox, variables d'environnement, checklist production.
+
+## Import de contenu
+
+1. **Admin → Import JSON** — schéma `docs/import-schema.example.json` ou `docs/external-ingest.example.json`
+2. **SQL** — tables `subjects`, `chapters`, … avec `is_demo = false`
+3. **Pipeline externe** — `src/lib/import/ingestion.ts`
+
+## Contenu démo
+
+- Matières STEM + TIC + langues (framework extensible)
+- Leçons interactives (limites, circuits, code Python…)
+- Collections d'exercices, examen BAC démo, labo code TIC
 - Tout est étiqueté **Démo**
 
 ## Licence & contenu

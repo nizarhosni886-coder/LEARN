@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { PageHeader, EmptyState } from '@/components/ui/Feedback';
 import { createAIProvider } from '@/lib/ai/provider';
+import { MathText } from '@/components/MathText';
 import type { TutorMessage } from '@/lib/ai/types';
 
 const SUGGESTED_PROMPTS = [
@@ -67,8 +68,10 @@ export function TutorPage({ onNavigate }: { onNavigate: (p: string) => void }) {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-primary-100 dark:bg-primary-500/15 text-primary-600' : 'bg-secondary-100 dark:bg-secondary-500/15 text-secondary-600'}`}>
                 {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
               </div>
-              <div className={`rounded-2xl px-4 py-3 max-w-[85%] text-sm whitespace-pre-wrap ${msg.role === 'user' ? 'bg-primary-600 text-white' : 'bg-surface-muted text-content'}`}>
-                {msg.content}
+              <div className={`rounded-2xl px-4 py-3 max-w-[85%] text-sm ${msg.role === 'user' ? 'bg-primary-600 text-white' : 'bg-surface-muted text-content'}`}>
+                <MathText className={msg.role === 'user' ? 'text-white [&_.katex]:text-white' : ''}>
+                  {msg.content}
+                </MathText>
               </div>
             </div>
           ))

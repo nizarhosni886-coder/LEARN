@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { cachedFetch, CACHE_TTL } from '@/lib/cache';
 import { updateMasteryFromAttempt } from '@/lib/mastery';
 import { scheduleReview, isDueForReview } from '@/lib/review';
 import { checkAndAwardAchievements } from '@/lib/achievements';
@@ -7,15 +8,18 @@ import type {
   Exercise, LessonProgress, ConceptMastery, Mistake, ReviewItem,
   PracticeSession, ExerciseAttempt, StudyLog, Achievement,
   ExamSet, ExamSection, ExamQuestion, ExamSubquestion,
-  ExamAttempt, ExamAnswer,
+  ExamAttempt, ExamAnswer, ConceptPrerequisite, ChapterPrerequisite,
+  ExerciseCollection, ExerciseCollectionItem, CollectionProgress,
 } from '@/types';
 
 // ─── Content queries ───────────────────────────────────────────
 
 export async function fetchSubjects(): Promise<Subject[]> {
-  const { data, error } = await supabase.from('subjects').select('*').eq('is_active', true).order('sort_order');
-  if (error) throw error;
-  return data as Subject[];
+  return cachedFetch('subjects:active', CACHE_TTL.subjects, async () => {
+    const { data, error } = await supabase.from('subjects').select('*').eq('is_active', true).order('sort_order');
+    if (error) throw error;
+    return data as Subject[];
+  });
 }
 
 export async function fetchChapters(subjectId: string): Promise<Chapter[]> {
@@ -98,6 +102,104 @@ export async function fetchConceptById(id: string): Promise<Concept | null> {
   const { data, error } = await supabase.from('concepts').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data as Concept | null;
+}
+
+export async function fetchConceptPrerequisites(): Promise<ConceptPrerequisite[]> {
+  const { data, error } = await supabase
+    .from('concept_prerequisites')
+    .select('id, concept_id, prerequisite_concept_id, strength');
+  if (error) throw error;
+  return (data ?? []) as ConceptPrerequisite[];
+}
+
+export async function fetchChapterPrerequisites(): Promise<ChapterPrerequisite[]> {
+  const { data, error } = await supabase
+    .from('chapter_prerequisites')
+    .select('id, chapter_id, prerequisite_chapter_id');
+  if (error) throw error;
+  return (data ?? []) as ChapterPrerequisite[];
+}
+
+export async function fetchPrerequisiteChapters(chapterId: string): Promise<Chapter[]> {
+  const { data, error } = await supabase
+    .from('chapter_prerequisites')
+    .select('prerequisite_chapter_id, chapters:prerequisite_chapter_id(id, subject_id, slug, name, description, sort_order, is_demo, prerequisites_text)')
+    .eq('chapter_id', chapterId);
+  if (error) throw error;
+  return (data ?? [])
+    .map((row) => (row as { chapters: Chapter | null }).chapters)
+    .filter((ch): ch is Chapter => ch != null);
+}
+
+export async function fetchPrerequisiteConcepts(conceptId: string): Promise<Concept[]> {
+  const { data, error } = await supabase
+    .from('concept_prerequisites')
+    .select('prerequisite_concept_id, strength, concepts:prerequisite_concept_id(id, topic_id, slug, name, description, sort_order, is_demo)')
+    .eq('concept_id', conceptId);
+  if (error) throw error;
+  return (data ?? [])
+    .map((row) => (row as { concepts: Concept | null }).concepts)
+    .filter((c): c is Concept => c != null);
+}
+
+// ─── Exercise collections ───────────────────────────────────────
+
+export async function fetchExerciseCollections(subjectId?: string): Promise<ExerciseCollection[]> {
+  let query = supabase
+    .from('exercise_collections')
+    .select('*')
+    .eq('content_status', 'approved')
+    .eq('is_demo', false)
+    .order('sort_order');
+  if (subjectId) query = query.eq('subject_id', subjectId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data as ExerciseCollection[];
+}
+
+export async function fetchCollectionById(id: string): Promise<ExerciseCollection | null> {
+  const { data, error } = await supabase.from('exercise_collections').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as ExerciseCollection | null;
+}
+
+export async function fetchCollectionExercises(collectionId: string): Promise<Array<{ exercise: Exercise; label: string | null; part_group: string | null; sort_order: number }>> {
+  const { data, error } = await supabase
+    .from('exercise_collection_items')
+    .select('sort_order, label, part_group, exercises(*)')
+    .eq('collection_id', collectionId)
+    .order('sort_order');
+  if (error) throw error;
+
+  return (data ?? [])
+    .map((row) => {
+      const ex = (row as { exercises: Exercise | null }).exercises;
+      if (!ex || ex.content_status !== 'approved' || ex.is_demo) return null;
+      return {
+        exercise: ex,
+        label: (row as { label: string | null }).label,
+        part_group: (row as { part_group: string | null }).part_group,
+        sort_order: (row as { sort_order: number }).sort_order,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => x != null);
+}
+
+export async function upsertCollectionProgress(
+  userId: string,
+  collectionId: string,
+  updates: Partial<Pick<CollectionProgress, 'exercises_completed' | 'exercises_correct' | 'score_pct' | 'completed_at'>>,
+): Promise<void> {
+  const { error } = await supabase.from('collection_progress').upsert(
+    {
+      user_id: userId,
+      collection_id: collectionId,
+      ...updates,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id,collection_id' },
+  );
+  if (error) throw error;
 }
 
 export async function fetchLessonById(id: string): Promise<Lesson | null> {
@@ -196,11 +298,43 @@ export async function upsertLessonProgress(
   if (error) throw error;
 }
 
+export async function updateAttemptConfidence(attemptId: string, confidence: number): Promise<void> {
+  const { error } = await supabase
+    .from('exercise_attempts')
+    .update({ student_confidence: confidence })
+    .eq('id', attemptId);
+  if (error) throw error;
+}
+
+export async function fetchMistakeById(id: string): Promise<Mistake | null> {
+  const { data, error } = await supabase.from('mistakes').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as Mistake | null;
+}
+
+export async function fetchAttemptsForDiagnostics(userId: string, limit = 100): Promise<ExerciseAttempt[]> {
+  const { data, error } = await supabase
+    .from('exercise_attempts')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data as ExerciseAttempt[];
+}
+
 export async function recordExerciseAttempt(
   userId: string,
   exercise: Exercise,
-  attempt: { isCorrect: boolean; answer: unknown; hintsUsed: number; timeSpentSeconds: number; sessionId?: string | null },
-): Promise<{ masteryScore: number; mistakeId: string | null }> {
+  attempt: {
+    isCorrect: boolean;
+    answer: unknown;
+    hintsUsed: number;
+    timeSpentSeconds: number;
+    sessionId?: string | null;
+    studentConfidence?: number | null;
+  },
+): Promise<{ masteryScore: number; mistakeId: string | null; attemptId: string }> {
   // 1. Insert the attempt
   const { data: attemptData, error: attemptError } = await supabase
     .from('exercise_attempts')
@@ -212,6 +346,7 @@ export async function recordExerciseAttempt(
       answer: attempt.answer,
       hints_used: attempt.hintsUsed,
       time_spent_seconds: attempt.timeSpentSeconds,
+      student_confidence: attempt.studentConfidence ?? null,
       session_id: attempt.sessionId ?? null,
     })
     .select()
@@ -366,7 +501,7 @@ export async function recordExerciseAttempt(
     currentStreak: streak.current,
   });
 
-  return { masteryScore, mistakeId };
+  return { masteryScore, mistakeId, attemptId: attemptData.id };
 }
 
 /** Record practice from an inline lesson question (updates mastery, no exercise row). */
@@ -532,7 +667,13 @@ export function computeStreak(logs: StudyLog[]): { current: number; longest: num
 // ─── Exam queries ────────────────────────────────────────────────
 
 export async function fetchExamSets(): Promise<ExamSet[]> {
-  const { data, error } = await supabase.from('exam_sets').select('*').order('created_at', { ascending: false });
+  const { data, error } = await supabase
+    .from('exam_sets')
+    .select('*')
+    .eq('content_status', 'approved')
+    .eq('is_demo', false)
+    .order('year', { ascending: false })
+    .order('sort_order', { ascending: false });
   if (error) throw error;
   return data as ExamSet[];
 }
@@ -631,4 +772,154 @@ export async function fetchExamAnswers(attemptId: string): Promise<ExamAnswer[]>
   const { data, error } = await supabase.from('exam_answers').select('*').eq('attempt_id', attemptId);
   if (error) throw error;
   return data as ExamAnswer[];
+}
+
+/** Map question/subquestion id → primary concept id for exam diagnostics. */
+export async function fetchExamQuestionConceptMap(examId: string): Promise<Record<string, string | null>> {
+  const sections = await fetchExamSections(examId);
+  const map: Record<string, string | null> = {};
+  for (const sec of sections) {
+    const qs = await fetchExamQuestions(sec.id);
+    for (const q of qs) {
+      const { data: links } = await supabase
+        .from('exam_question_concepts')
+        .select('concept_id')
+        .eq('question_id', q.id)
+        .limit(1);
+      const conceptId = links?.[0]?.concept_id ?? null;
+      map[q.id] = conceptId;
+      const sqs = await fetchExamSubquestions(q.id);
+      for (const sq of sqs) {
+        map[sq.id] = conceptId;
+      }
+    }
+  }
+  return map;
+}
+
+/** Approved BAC-type exercises linked to a concept (individual extraction). */
+export async function fetchBacExercisesForConcept(conceptId: string): Promise<Exercise[]> {
+  const { data, error } = await supabase
+    .from('exercises')
+    .select('*')
+    .eq('concept_id', conceptId)
+    .eq('source_type', 'bac')
+    .eq('content_status', 'approved')
+    .order('source_year', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Exercise[];
+}
+
+/** Source exam + question metadata for a standalone BAC exercise. */
+export async function fetchBacExerciseContext(exerciseId: string): Promise<{
+  exam: ExamSet;
+  question: ExamQuestion;
+} | null> {
+  const { data: qRow, error: qErr } = await supabase
+    .from('exam_questions')
+    .select('*, exam_sections!inner(exam_id)')
+    .eq('exercise_id', exerciseId)
+    .maybeSingle();
+  if (qErr || !qRow) return null;
+
+  const section = (qRow as { exam_sections: { exam_id: string } }).exam_sections;
+  const exam = await fetchExamById(section.exam_id);
+  if (!exam) return null;
+
+  const { exam_sections: _s, ...question } = qRow as ExamQuestion & { exam_sections: unknown };
+  return { exam, question: question as ExamQuestion };
+}
+
+export async function fetchExamQuestionByExerciseId(exerciseId: string): Promise<ExamQuestion | null> {
+  const { data, error } = await supabase
+    .from('exam_questions')
+    .select('*')
+    .eq('exercise_id', exerciseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as ExamQuestion | null;
+}
+
+// ─── Content ingestion / review (Phase E) ───────────────────────
+
+export async function fetchImportJobs(limit = 20) {
+  const { data, error } = await supabase
+    .from('content_import_jobs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function fetchImportItems(statuses: string[] = ['unreviewed']) {
+  const { data, error } = await supabase
+    .from('content_import_items')
+    .select('*')
+    .in('status', statuses)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as import('@/types').ContentImportItem[];
+}
+
+export async function updateImportItemTags(
+  itemId: string,
+  conceptSlugs: string[],
+  chapterSlugs: string[],
+): Promise<void> {
+  const { error } = await supabase
+    .from('content_import_items')
+    .update({
+      concept_slugs: conceptSlugs,
+      chapter_slugs: chapterSlugs,
+      status: 'reviewed',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', itemId);
+  if (error) throw error;
+}
+
+export { publishImportItem, rejectImportItem, stageExternalImport, stageLegacyImportFromJson } from '@/lib/import/ingestion';
+
+const CODE_QUESTION_TYPES = [
+  'write_code', 'debug_code', 'predict_output', 'complete_code', 'refactor_code',
+];
+
+/** Approved programming lab exercises (TIC pratique). */
+export async function fetchLabExercises(): Promise<Exercise[]> {
+  const { data, error } = await supabase
+    .from('exercises')
+    .select('*')
+    .in('question_type', CODE_QUESTION_TYPES)
+    .eq('content_status', 'approved')
+    .order('difficulty');
+  if (error) throw error;
+  return (data ?? []) as Exercise[];
+}
+
+export async function saveCodeLabAttempt(
+  userId: string,
+  attempt: {
+    exerciseId: string | null;
+    environment: string;
+    code: Record<string, unknown>;
+    testResults: unknown[];
+    passedCount: number;
+    totalCount: number;
+    isSuccess: boolean;
+    timeSpentSeconds: number;
+  },
+): Promise<void> {
+  const { error } = await supabase.from('code_lab_attempts').insert({
+    user_id: userId,
+    exercise_id: attempt.exerciseId,
+    environment: attempt.environment,
+    code: attempt.code,
+    test_results: attempt.testResults,
+    passed_count: attempt.passedCount,
+    total_count: attempt.totalCount,
+    is_success: attempt.isSuccess,
+    time_spent_seconds: attempt.timeSpentSeconds,
+  });
+  if (error) throw error;
 }

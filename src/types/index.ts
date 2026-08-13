@@ -41,9 +41,14 @@ export interface Profile {
   available_days: number[];
   hours_per_day: number;
   preferred_subject_ids: string[];
+  interface_locale?: string;
+  content_locale_override?: string | null;
   created_at: string;
   updated_at: string;
 }
+
+export type SubjectFamily = 'stem' | 'tic' | 'language';
+export type PedagogicalMode = 'concept_viz' | 'concept_lab' | 'tic_theory' | 'tic_practical' | 'language';
 
 export interface Subject {
   id: string;
@@ -55,6 +60,14 @@ export interface Subject {
   sort_order: number;
   is_active: boolean;
   is_demo: boolean;
+  subject_family?: SubjectFamily;
+  pedagogical_mode?: PedagogicalMode;
+  content_locale?: string;
+  assessment_modes?: string[];
+  supported_exercise_types?: string[];
+  supported_block_types?: string[];
+  practical_environment?: string | null;
+  metadata?: Record<string, unknown>;
 }
 
 export interface Chapter {
@@ -65,6 +78,65 @@ export interface Chapter {
   description: string | null;
   sort_order: number;
   is_demo: boolean;
+  prerequisites_text?: string | null;
+}
+
+export interface ConceptPrerequisite {
+  id: string;
+  concept_id: string;
+  prerequisite_concept_id: string;
+  strength: number;
+}
+
+export interface ChapterPrerequisite {
+  id: string;
+  chapter_id: string;
+  prerequisite_chapter_id: string;
+}
+
+export interface ExerciseCollection {
+  id: string;
+  subject_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  source_type: ExerciseSourceType | string;
+  source_year: number | null;
+  author: string | null;
+  original_title: string | null;
+  original_url: string | null;
+  verification_state: string;
+  content_status: ExerciseContentStatus;
+  intended_duration_minutes: number | null;
+  difficulty: number;
+  chapter_slugs: string[];
+  concept_slugs: string[];
+  tags: string[];
+  is_demo: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExerciseCollectionItem {
+  id: string;
+  collection_id: string;
+  exercise_id: string;
+  sort_order: number;
+  label: string | null;
+  part_group: string | null;
+}
+
+export interface CollectionProgress {
+  id: string;
+  user_id: string;
+  collection_id: string;
+  exercises_completed: number;
+  exercises_correct: number;
+  score_pct: number | null;
+  started_at: string;
+  completed_at: string | null;
+  updated_at: string;
 }
 
 export interface Topic {
@@ -245,6 +317,7 @@ export interface ExerciseAttempt {
   answer: unknown;
   hints_used: number;
   time_spent_seconds: number;
+  student_confidence: number | null;
   session_id: string | null;
   mistake_id: string | null;
   created_at: string;
@@ -300,16 +373,74 @@ export interface Achievement {
 export interface ExamSet {
   id: string;
   subject_id: string | null;
+  slug?: string | null;
   title: string;
   year: number | null;
+  session?: string | null;
   section: string | null;
   category: string | null;
   time_limit_minutes: number | null;
   total_marks: number;
   instructions: string | null;
   source_id: string | null;
+  source_url?: string | null;
+  original_document?: string | null;
+  verification_state?: string | null;
+  chapter_slugs?: string[];
+  concept_slugs?: string[];
+  tags?: string[];
   is_demo: boolean;
   content_status?: ContentStatus;
+  sort_order?: number;
+}
+
+export interface BacExerciseContext {
+  exercise: Exercise;
+  exam: ExamSet;
+  question: ExamQuestion;
+}
+
+export interface TagSuggestion {
+  chapter_slug: string;
+  concept_slug: string;
+  confidence: number;
+  reason: string;
+}
+
+export interface ContentImportJob {
+  id: string;
+  source_id: string | null;
+  title: string;
+  job_type: string;
+  status: string;
+  payload: Record<string, unknown>;
+  item_count: number;
+  approved_count: number;
+  rejected_count: number;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContentImportItem {
+  id: string;
+  job_id: string;
+  item_type: 'exercise' | 'exam' | 'collection' | 'lesson';
+  status: 'unreviewed' | 'reviewed' | 'approved' | 'rejected' | 'archived';
+  title: string | null;
+  subject_slug: string | null;
+  chapter_slugs: string[];
+  concept_slugs: string[];
+  payload: Record<string, unknown>;
+  suggested_tags: TagSuggestion[];
+  quality_flags: Record<string, boolean>;
+  review_notes: string | null;
+  published_table: string | null;
+  published_id: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ExamSection {
@@ -325,6 +456,8 @@ export interface ExamQuestion {
   id: string;
   section_id: string;
   exercise_id: string | null;
+  slug?: string | null;
+  label?: string | null;
   title: string | null;
   body: string;
   question_type: string;
@@ -332,6 +465,10 @@ export interface ExamQuestion {
   sort_order: number;
   config: Record<string, unknown>;
   figures: unknown[];
+  chapter_slugs?: string[];
+  concept_slugs?: string[];
+  explanation_text?: string | null;
+  content_status?: string;
 }
 
 export interface ExamSubquestion {

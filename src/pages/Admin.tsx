@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Shield, Users, BookOpen, FileText, BarChart3, Database, Upload, List } from 'lucide-react';
+import { Shield, Users, BookOpen, FileText, BarChart3, Database, Upload, List, Layers, ClipboardCheck, Terminal } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { supabase } from '@/lib/supabase';
-import { parseAndImport, importBuiltInCurriculum } from '@/lib/import';
-import { fetchSubjects, fetchChapters } from '@/lib/data';
+import { importBuiltInCurriculum, importBuiltInExercises, importBuiltInBacExams, importTicPracticalLabExercises, stageLegacyImportFromJson } from '@/lib/import';
+import { fetchSubjects, fetchChapters, fetchExerciseCollections, fetchImportItems } from '@/lib/data';
+import { AdminContentReview } from '@/components/admin/ContentReview';
 import type { Subject, Chapter } from '@/types';
+import { getSubjectMeta } from '@/lib/subject-behavior';
 import { PageHeader, LoadingState, ErrorState, EmptyState } from '@/components/ui/Feedback';
 
-type Tab = 'overview' | 'content' | 'import';
+type Tab = 'overview' | 'content' | 'import' | 'review';
 
 interface AdminStats {
   users: number;
@@ -16,6 +18,7 @@ interface AdminStats {
   chapters: number;
   lessons: number;
   exercises: number;
+  collections: number;
   exams: number;
   attempts: number;
   lessonsCompleted: number;
@@ -35,6 +38,16 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const [importResult, setImportResult] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [curriculumImporting, setCurriculumImporting] = useState(false);
+  const [exerciseImporting, setExerciseImporting] = useState(false);
+  const [bacImporting, setBacImporting] = useState(false);
+  const [labImporting, setLabImporting] = useState(false);
+  const [pendingReviewCount, setPendingReviewCount] = useState(0);
+  const [collections, setCollections] = useState<Awaited<ReturnType<typeof fetchExerciseCollections>>>([]);
+
+  const refreshPendingCount = async () => {
+    const pending = await fetchImportItems(['unreviewed', 'reviewed']);
+    setPendingReviewCount(pending.length);
+  };
 
   const loadOverview = async () => {
     const [
@@ -43,6 +56,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       { count: chaptersCount },
       { count: lessons },
       { count: exercises },
+      { count: collectionsCount },
       { count: exams },
       { count: attempts },
       { count: lessonsCompleted },
@@ -52,6 +66,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       supabase.from('chapters').select('*', { count: 'exact', head: true }),
       supabase.from('lessons').select('*', { count: 'exact', head: true }),
       supabase.from('exercises').select('*', { count: 'exact', head: true }),
+      supabase.from('exercise_collections').select('*', { count: 'exact', head: true }),
       supabase.from('exam_sets').select('*', { count: 'exact', head: true }),
       supabase.from('exercise_attempts').select('*', { count: 'exact', head: true }),
       supabase.from('lesson_progress').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
@@ -63,6 +78,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       chapters: chaptersCount ?? 0,
       lessons: lessons ?? 0,
       exercises: exercises ?? 0,
+      collections: collectionsCount ?? 0,
       exams: exams ?? 0,
       attempts: attempts ?? 0,
       lessonsCompleted: lessonsCompleted ?? 0,
@@ -77,8 +93,9 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   };
 
   const loadContent = async () => {
-    const subs = await fetchSubjects();
+    const [subs, cols] = await Promise.all([fetchSubjects(), fetchExerciseCollections()]);
     setSubjects(subs);
+    setCollections(cols);
     if (subs[0]) {
       setChapters(await fetchChapters(subs[0].id));
     }
@@ -93,6 +110,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       try {
         await loadOverview();
         await loadContent();
+        await refreshPendingCount();
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Erreur');
       } finally {
@@ -119,15 +137,66 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
     }
   };
 
+  const handleImportExercises = async () => {
+    setExerciseImporting(true);
+    setImportResult(null);
+    setError(null);
+    try {
+      const result = await importBuiltInExercises();
+      setImportResult(`Exercices importés : ${result.exercises} exercice(s), ${result.collections} collection(s).`);
+      await loadOverview();
+      await loadContent();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('admin.importError'));
+    } finally {
+      setExerciseImporting(false);
+    }
+  };
+
+  const handleImportBacExams = async () => {
+    setBacImporting(true);
+    setImportResult(null);
+    setError(null);
+    try {
+      const result = await importBuiltInBacExams();
+      setImportResult(`Examens BAC importés : ${result.exams} examen(s), ${result.exercises} exercice(s) extraits.`);
+      await loadOverview();
+      await loadContent();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('admin.importError'));
+    } finally {
+      setBacImporting(false);
+    }
+  };
+
+  const handleImportLabExercises = async () => {
+    setLabImporting(true);
+    setImportResult(null);
+    setError(null);
+    try {
+      const result = await importTicPracticalLabExercises();
+      setImportResult(`${t('admin.labImportTitle')} : ${result.exercises} exercice(s) importé(s).`);
+      await loadOverview();
+      await loadContent();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('admin.importError'));
+    } finally {
+      setLabImporting(false);
+    }
+  };
+
   const handleImport = async () => {
     setImporting(true);
     setImportResult(null);
     setError(null);
     try {
-      const result = await parseAndImport(importText);
-      setImportResult(`${t('admin.importSuccess')}: ${result.subjects} matière(s), ${result.exercises} exercice(s).`);
+      const result = await stageLegacyImportFromJson(importText, profile?.id);
+      setImportResult(
+        `${t('admin.stageSuccess')}: ${result.itemCount} élément(s) en file de révision. Voir l'onglet Révision.`,
+      );
       await loadOverview();
       await loadContent();
+      await refreshPendingCount();
     } catch (e) {
       setError(e instanceof Error ? e.message : t('admin.importError'));
     } finally {
@@ -139,7 +208,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   if (profile?.role !== 'admin') {
     return <EmptyState title={t('admin.accessDenied')} description={t('admin.accessDeniedDesc')} icon={<Shield className="w-6 h-6" />} />;
   }
-  if (error && tab !== 'import') return <ErrorState message={error} />;
+  if (error && tab !== 'import' && tab !== 'review') return <ErrorState message={error} />;
   if (!stats) return null;
 
   const statCards = [
@@ -147,6 +216,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
     { label: t('admin.subjects'), value: stats.subjects, icon: BookOpen },
     { label: t('admin.lessons'), value: stats.lessons, icon: BookOpen },
     { label: t('admin.exercises'), value: stats.exercises, icon: FileText },
+    { label: 'Collections', value: stats.collections, icon: Layers },
     { label: t('admin.exams'), value: stats.exams, icon: FileText },
     { label: 'Tentatives', value: stats.attempts, icon: BarChart3 },
   ];
@@ -154,6 +224,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const tabs: { id: Tab; label: string; icon: typeof Shield }[] = [
     { id: 'overview', label: t('admin.overview'), icon: BarChart3 },
     { id: 'content', label: t('admin.content'), icon: List },
+    { id: 'review', label: t('admin.review'), icon: ClipboardCheck },
     { id: 'import', label: t('admin.import'), icon: Upload },
   ];
 
@@ -171,6 +242,9 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${tab === tb.id ? 'bg-primary-600 text-white' : 'bg-surface border border-border text-content-muted hover:bg-surface-hover'}`}
             >
               <Icon className="w-4 h-4" /> {tb.label}
+              {tb.id === 'review' && pendingReviewCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-accent-500 text-white text-[10px]">{pendingReviewCount}</span>
+              )}
             </button>
           );
         })}
@@ -217,21 +291,46 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
           {subjects.length === 0 ? (
             <EmptyState title="Aucune matière" description={t('admin.noContentHint')} icon={<Database className="w-6 h-6" />} />
           ) : (
-            subjects.map((sub) => (
-              <div key={sub.id}>
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-semibold text-content">{sub.name}</h3>
+            <>
+              {subjects.map((sub) => {
+                const meta = getSubjectMeta(sub);
+                return (
+                <div key={sub.id}>
+                  <div className="flex items-center gap-2 mb-2 flex-wrap">
+                    <h3 className="font-semibold text-content">{sub.name}</h3>
+                    {meta && (
+                      <>
+                        <span className="badge text-[10px]">{meta.family.toUpperCase()}</span>
+                        <span className="badge text-[10px]">{meta.contentLocale.toUpperCase()}</span>
+                        {meta.practicalEnvironment && (
+                          <span className="badge text-[10px]">{meta.practicalEnvironment}</span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <ul className="text-sm text-content-muted space-y-1 ml-4">
+                    {chapters.filter((c) => c.subject_id === sub.id).map((ch) => (
+                      <li key={ch.id}>· {ch.name}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="text-sm text-content-muted space-y-1 ml-4">
-                  {chapters.filter((c) => c.subject_id === sub.id).map((ch) => (
-                    <li key={ch.id}>· {ch.name}</li>
-                  ))}
-                </ul>
-              </div>
-            ))
+              );})}
+              {collections.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-border">
+                  <h3 className="font-semibold text-content mb-2">Collections d&apos;exercices</h3>
+                  <ul className="text-sm text-content-muted space-y-1">
+                    {collections.map((c) => (
+                      <li key={c.id}>· {c.title} <span className="text-content-subtle">({c.source_type})</span></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
+
+      {tab === 'review' && <AdminContentReview />}
 
       {tab === 'import' && (
         <div className="card p-5 space-y-4">
@@ -247,7 +346,36 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
               {curriculumImporting ? t('common.loading') : t('admin.curriculumImportButton')}
             </button>
           </div>
+          <div className="rounded-xl border border-secondary-200 dark:border-secondary-500/30 bg-secondary-50/50 dark:bg-secondary-500/5 p-4 space-y-3">
+            <h3 className="font-semibold text-content">Exercices & séries BAC Master</h3>
+            <p className="text-sm text-content-muted">
+              Importe les séries de démonstration (Suites réelles, Limites) avec exercices atomiques et multi-parties.
+            </p>
+            <button onClick={handleImportExercises} disabled={exerciseImporting} className="btn-secondary">
+              <Layers className="w-4 h-4" />
+              {exerciseImporting ? t('common.loading') : 'Importer exercices & collections'}
+            </button>
+          </div>
+          <div className="rounded-xl border border-accent-200 dark:border-accent-500/30 bg-accent-50/50 dark:bg-accent-500/5 p-4 space-y-3">
+            <h3 className="font-semibold text-content">Archives examens type BAC</h3>
+            <p className="text-sm text-content-muted">
+              Importe un examen d&apos;entraînement complet avec exercices extraits individuellement (Suites, Limites).
+            </p>
+            <button onClick={handleImportBacExams} disabled={bacImporting} className="btn-secondary">
+              <FileText className="w-4 h-4" />
+              {bacImporting ? t('common.loading') : 'Importer examen type BAC'}
+            </button>
+          </div>
+          <div className="rounded-xl border border-teal-200 dark:border-teal-500/30 bg-teal-50/50 dark:bg-teal-500/5 p-4 space-y-3">
+            <h3 className="font-semibold text-content">{t('admin.labImportTitle')}</h3>
+            <p className="text-sm text-content-muted">{t('admin.labImportHelp')}</p>
+            <button onClick={handleImportLabExercises} disabled={labImporting} className="btn-secondary">
+              <Terminal className="w-4 h-4" />
+              {labImporting ? t('common.loading') : t('admin.labImportButton')}
+            </button>
+          </div>
           <p className="text-sm text-content-muted">{t('admin.importHelp')}</p>
+          <p className="text-xs text-accent-600 dark:text-accent-400">{t('admin.importStageNote')}</p>
           <textarea
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
@@ -257,7 +385,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
           {importResult && <p className="text-sm text-success-600 dark:text-success-400">{importResult}</p>}
           {error && <p className="text-sm text-error-600">{error}</p>}
           <button onClick={handleImport} disabled={importing || !importText.trim()} className="btn-primary">
-            <Upload className="w-4 h-4" /> {importing ? t('common.loading') : t('common.import')}
+            <Upload className="w-4 h-4" /> {importing ? t('common.loading') : t('admin.submitForReview')}
           </button>
         </div>
       )}

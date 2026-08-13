@@ -1,0 +1,41 @@
+/** German UI overrides. */
+export const de = {
+  app: { name: 'BAC Master', tagline: 'Plattform zur Vorbereitung auf das Informatik-Abitur', loading: 'Wird geladen…' },
+  nav: {
+    dashboard: 'Dashboard',
+    learn: 'Lernen',
+    practice: 'Üben',
+    lab: 'Code-Labor',
+    exams: 'Abitur-Prüfungen',
+    review: 'Wiederholung',
+    progress: 'Fortschritt',
+    mistakes: 'Meine Fehler',
+    planner: 'Planer',
+    tutor: 'KI-Tutor',
+    settings: 'Einstellungen',
+    logout: 'Abmelden',
+    profile: 'Profil',
+  },
+  locale: {
+    interface: 'Oberflächensprache',
+    interfaceHelp: 'Menüs und Navigation — deine bevorzugte Sprache.',
+    content: 'Inhaltssprache',
+    contentHelp: 'Sprache des Lernmaterials. «Automatisch» folgt dem Fach.',
+    contentAuto: 'Automatisch (pro Fach)',
+  },
+  tools: {
+    title: 'Lernwerkzeuge',
+    open: 'Lernwerkzeuge',
+    calculator: 'Taschenrechner',
+    scratchpad: 'Notizblock',
+    units: 'Einheitenumrechner',
+  },
+  settings: {
+    title: 'Einstellungen',
+    language: 'Sprache',
+    save: 'Speichern',
+    saved: 'Gespeichert!',
+    signOut: 'Abmelden',
+  },
+  common: { loading: 'Wird geladen…', save: 'Speichern', cancel: 'Abbrechen', next: 'Weiter', exit: 'Beenden' },
+};

@@ -1,18 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { GraduationCap, Menu, X, Sun, Moon, Monitor, LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/context/I18nContext';
+import { useStudyTools } from '@/context/StudyToolsContext';
 import { getNavItems } from '@/lib/navigation';
+import { SkipLink } from '@/components/a11y/SkipLink';
 import type { NavItem } from '@/lib/navigation';
 
 export function AppShell({ currentPath, onNavigate, children }: { currentPath: string; onNavigate: (p: string) => void; children: ReactNode }) {
   const { profile, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
   const { t } = useI18n();
+  const { setScratchpadKey } = useStudyTools();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const navItems = getNavItems(profile?.role);
+
+  useEffect(() => {
+    setScratchpadKey(currentPath.replace(/[^\w-]/g, '_') || 'default');
+  }, [currentPath, setScratchpadKey]);
 
   const isActive = (item: NavItem) => currentPath === item.match || currentPath.startsWith(item.match + '/');
 
@@ -32,6 +39,7 @@ export function AppShell({ currentPath, onNavigate, children }: { currentPath: s
 
   return (
     <div className="min-h-screen bg-surface-subtle">
+      <SkipLink />
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
@@ -64,6 +72,7 @@ export function AppShell({ currentPath, onNavigate, children }: { currentPath: s
               <button
                 key={item.path}
                 onClick={() => handleNav(item.path)}
+                aria-current={isActive(item) ? 'page' : undefined}
                 className={`nav-link w-full text-left ${isActive(item) ? 'nav-link-active' : ''}`}
               >
                 <Icon className="w-4.5 h-4.5 flex-shrink-0" />
@@ -147,7 +156,9 @@ export function AppShell({ currentPath, onNavigate, children }: { currentPath: s
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">{children}</main>
+        <main id="main-content" tabIndex={-1} className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto pb-24 sm:pb-8 outline-none">
+          {children}
+        </main>
       </div>
     </div>
   );

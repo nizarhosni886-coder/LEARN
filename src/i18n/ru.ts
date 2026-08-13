@@ -1,0 +1,41 @@
+/** Russian UI overrides. */
+export const ru = {
+  app: { name: 'BAC Master', tagline: 'Платформа подготовки к экзамену по информатике', loading: 'Загрузка…' },
+  nav: {
+    dashboard: 'Панель',
+    learn: 'Учиться',
+    practice: 'Практика',
+    lab: 'Лаборатория кода',
+    exams: 'Экзамены',
+    review: 'Повторение',
+    progress: 'Прогресс',
+    mistakes: 'Мои ошибки',
+    planner: 'Планировщик',
+    tutor: 'ИИ-репетитор',
+    settings: 'Настройки',
+    logout: 'Выйти',
+    profile: 'Профиль',
+  },
+  locale: {
+    interface: 'Язык интерфейса',
+    interfaceHelp: 'Меню и навигация — ваш предпочитаемый язык.',
+    content: 'Язык контента',
+    contentHelp: 'Язык учебного материала. «Авто» — по предмету.',
+    contentAuto: 'Авто (по предмету)',
+  },
+  tools: {
+    title: 'Инструменты',
+    open: 'Инструменты',
+    calculator: 'Калькулятор',
+    scratchpad: 'Черновик',
+    units: 'Конвертер единиц',
+  },
+  settings: {
+    title: 'Настройки',
+    language: 'Язык',
+    save: 'Сохранить',
+    saved: 'Сохранено!',
+    signOut: 'Выйти',
+  },
+  common: { loading: 'Загрузка…', save: 'Сохранить', cancel: 'Отмена', next: 'Далее', exit: 'Выход' },
+};

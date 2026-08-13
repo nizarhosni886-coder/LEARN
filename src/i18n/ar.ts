@@ -1,0 +1,41 @@
+/** Arabic UI overrides (RTL layout handled separately). */
+export const ar = {
+  app: { name: 'BAC Master', tagline: 'منصة التحضير لبكالوريا الإعلامية', loading: 'جاري التحميل…' },
+  nav: {
+    dashboard: 'لوحة التحكم',
+    learn: 'تعلّم',
+    practice: 'تمرين',
+    lab: 'مختبر البرمجة',
+    exams: 'امتحانات البك',
+    review: 'مراجعة',
+    progress: 'التقدم',
+    mistakes: 'أخطائي',
+    planner: 'المخطط',
+    tutor: 'المعلّم الذكي',
+    settings: 'الإعدادات',
+    logout: 'خروج',
+    profile: 'الملف',
+  },
+  locale: {
+    interface: 'لغة الواجهة',
+    interfaceHelp: 'القوائم والأزرار — لغتك المفضلة.',
+    content: 'لغة المحتوى',
+    contentHelp: 'لغة المادة التعليمية. «تلقائي» يتبع كل مادة.',
+    contentAuto: 'تلقائي (حسب المادة)',
+  },
+  tools: {
+    title: 'أدوات الدراسة',
+    open: 'أدوات الدراسة',
+    calculator: 'آلة حاسبة',
+    scratchpad: 'مسودة',
+    units: 'تحويل الوحدات',
+  },
+  settings: {
+    title: 'الإعدادات',
+    language: 'اللغة',
+    save: 'حفظ',
+    saved: 'تم الحفظ!',
+    signOut: 'خروج',
+  },
+  common: { loading: 'جاري التحميل…', save: 'حفظ', cancel: 'إلغاء', next: 'التالي', exit: 'خروج' },
+};

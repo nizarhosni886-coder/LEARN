@@ -4,11 +4,19 @@ import { useAuth } from '@/context/AuthContext';
 import {
   fetchSubjects, fetchChapters, fetchTopics, fetchConcepts, fetchLessonsByConcept,
   fetchLessonProgress, fetchLessonById, fetchLessonBlocks, fetchConceptById, upsertLessonProgress, completeLesson,
+  fetchPrerequisiteChapters, fetchPrerequisiteConcepts, fetchConceptMastery, fetchBacExercisesForConcept,
+  fetchBacExerciseContext,
 } from '@/lib/data';
-import type { Subject, Chapter, Topic, Concept, Lesson, LessonProgress, LessonBlock } from '@/types';
+import type { Subject, Chapter, Topic, Concept, Lesson, LessonProgress, LessonBlock, Exercise } from '@/types';
 import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/ui/Feedback';
 import { LessonRenderer } from '@/components/LessonRenderer';
+import { MathText } from '@/components/MathText';
+import { ChapterPrerequisiteHint, ConceptPrerequisiteList } from '@/components/ui/Prerequisites';
+import { BacQuestionsPanel } from '@/components/ui/BacQuestions';
+import { SubjectLocaleBadges } from '@/components/ui/ContentLocaleBadge';
 import { useI18n } from '@/context/I18nContext';
+import { groupSubjectsByFamily, getSubjectMeta, getSubjectFamily } from '@/lib/subject-behavior';
+import type { SubjectFamily } from '@/lib/subject-registry';
 
 export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) => void; subjectId?: string }) {
   const { user } = useAuth();
@@ -24,6 +32,9 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
   const [concepts, setConcepts] = useState<Record<string, Concept[]>>({});
   const [lessons, setLessons] = useState<Record<string, Lesson[]>>({});
   const [progress, setProgress] = useState<LessonProgress[]>([]);
+  const [chapterPrereqNames, setChapterPrereqNames] = useState<Record<string, string[]>>({});
+  const [bacExercises, setBacExercises] = useState<Record<string, Exercise[]>>({});
+  const [bacExamMeta, setBacExamMeta] = useState<Record<string, { examId: string; title: string }>>({});
 
   useEffect(() => {
     (async () => {
@@ -64,16 +75,38 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
     })();
   }, [selectedSubject]);
 
+  const loadChapterPrerequisites = async (chapterId: string) => {
+    if (chapterPrereqNames[chapterId]) return;
+    try {
+      const prereqs = await fetchPrerequisiteChapters(chapterId);
+      setChapterPrereqNames((prev) => ({
+        ...prev,
+        [chapterId]: prereqs.map((p) => p.name),
+      }));
+    } catch {
+      /* optional */
+    }
+  };
+
   const loadConcepts = async (topicId: string) => {
     if (concepts[topicId]) return;
     const cons = await fetchConcepts(topicId);
     setConcepts((prev) => ({ ...prev, [topicId]: cons }));
-    // Load lessons for each concept
     const lessonMap: Record<string, Lesson[]> = {};
+    const bacMap: Record<string, Exercise[]> = {};
+    const examMeta: Record<string, { examId: string; title: string }> = {};
     for (const con of cons) {
       lessonMap[con.id] = await fetchLessonsByConcept(con.id);
+      const bac = await fetchBacExercisesForConcept(con.id);
+      bacMap[con.id] = bac;
+      if (bac[0]) {
+        const ctx = await fetchBacExerciseContext(bac[0].id);
+        if (ctx) examMeta[con.id] = { examId: ctx.exam.id, title: ctx.exam.title };
+      }
     }
     setLessons((prev) => ({ ...prev, ...lessonMap }));
+    setBacExercises((prev) => ({ ...prev, ...bacMap }));
+    setBacExamMeta((prev) => ({ ...prev, ...examMeta }));
   };
 
   if (loading) return <LoadingState label={t('app.loading')} />;
@@ -91,24 +124,63 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
   const getLessonProgress = (lessonId: string): LessonProgress | undefined =>
     progress.find((p) => p.lesson_id === lessonId);
 
+  const groupedSubjects = groupSubjectsByFamily(subjects);
+  const selectedSubjectRow = subjects.find((s) => s.id === selectedSubject) ?? null;
+  const selectedMeta = selectedSubjectRow ? getSubjectMeta(selectedSubjectRow) : null;
+  const familyOrder: SubjectFamily[] = ['stem', 'tic', 'language'];
+
   return (
     <div className="animate-fade-in">
       <PageHeader title={t('learn.title')} subtitle={t('learn.subtitle')} />
-      <div className="flex gap-2 mb-6 flex-wrap">
-        {subjects.map((sub) => (
-          <button
-            key={sub.id}
-            onClick={() => setSelectedSubject(sub.id)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-              selectedSubject === sub.id
-                ? 'bg-primary-600 text-white'
-                : 'bg-surface text-content-muted hover:bg-surface-hover border border-border'
-            }`}
-          >
-            {sub.name}
-          </button>
-        ))}
+
+      <div className="space-y-4 mb-6">
+        {familyOrder.map((family) => {
+          const items = groupedSubjects[family];
+          if (items.length === 0) return null;
+          return (
+            <div key={family}>
+              <p className="text-xs font-semibold uppercase tracking-wide text-content-muted mb-2">
+                {t(`subjects.family.${family}`)}
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                {items.map((sub) => (
+                  <button
+                    key={sub.id}
+                    onClick={() => setSelectedSubject(sub.id)}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      selectedSubject === sub.id
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-surface text-content-muted hover:bg-surface-hover border border-border'
+                    }`}
+                    style={selectedSubject === sub.id && sub.color ? { backgroundColor: sub.color } : undefined}
+                  >
+                    {sub.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
+
+      {selectedSubjectRow && (
+        <div className="mb-4">
+          <SubjectLocaleBadges subject={selectedSubjectRow} />
+        </div>
+      )}
+
+      {selectedMeta && selectedMeta.family !== 'stem' && (
+        <div className="rounded-xl border border-border bg-surface-muted/40 px-4 py-3 mb-4 text-sm text-content-muted">
+          {selectedMeta.family === 'tic' && selectedMeta.pedagogicalMode === 'tic_practical'
+            ? t('learn.ticPracticalNote')
+            : selectedMeta.family === 'tic'
+              ? t('learn.ticTheoryNote')
+              : t('learn.languageNote')}
+          <span className="ml-2 text-xs text-content-subtle">
+            · {t('subjects.contentLocale')}: {selectedMeta.contentLocale.toUpperCase()}
+          </span>
+        </div>
+      )}
 
       {chapters.length === 0 ? (
         <EmptyState title={t('learn.noChapters')} description={t('learn.noChaptersDesc')} />
@@ -117,7 +189,11 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
           {chapters.map((chapter) => (
             <div key={chapter.id} className="card overflow-hidden">
               <button
-                onClick={() => setExpandedChapter(expandedChapter === chapter.id ? null : chapter.id)}
+                onClick={() => {
+                  const next = expandedChapter === chapter.id ? null : chapter.id;
+                  setExpandedChapter(next);
+                  if (next) void loadChapterPrerequisites(chapter.id);
+                }}
                 className="w-full flex items-center gap-3 p-4 text-left hover:bg-surface-hover transition-colors"
               >
                 <ChevronRight className={`w-5 h-5 text-content-subtle transition-transform ${expandedChapter === chapter.id ? 'rotate-90' : ''}`} />
@@ -129,6 +205,10 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
 
               {expandedChapter === chapter.id && (
                 <div className="border-t border-border">
+                  <ChapterPrerequisiteHint
+                    prerequisiteNames={chapterPrereqNames[chapter.id] ?? []}
+                    prerequisitesText={chapter.prerequisites_text}
+                  />
                   {(topics[chapter.id] ?? []).map((topic) => (
                     <div key={topic.id}>
                       <button
@@ -168,7 +248,16 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
                             );
                           })}
                           {(lessons[concept.id] ?? []).length === 0 && (
-                            <p className="text-xs text-content-subtle px-3 py-1">No lessons yet.</p>
+                            <p className="text-xs text-content-subtle px-3 py-1">{t('learn.noBlocks')}</p>
+                          )}
+                          {selectedSubjectRow && getSubjectFamily(selectedSubjectRow) === 'stem' && (
+                          <BacQuestionsPanel
+                            exercises={bacExercises[concept.id] ?? []}
+                            onStartExercise={(id) => onNavigate(`/practice/session?mode=bac&exercise=${id}`)}
+                            examId={bacExamMeta[concept.id]?.examId}
+                            examTitle={bacExamMeta[concept.id]?.title}
+                            onStartFullExam={(id) => onNavigate(`/exams/${id}/study`)}
+                          />
                           )}
                         </div>
                       ))}
@@ -186,11 +275,16 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
 
 export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavigate: (p: string) => void }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [blocks, setBlocks] = useState<LessonBlock[]>([]);
   const [concept, setConcept] = useState<Concept | null>(null);
+  const [prerequisites, setPrerequisites] = useState<Concept[]>([]);
+  const [mastery, setMastery] = useState<Awaited<ReturnType<typeof fetchConceptMastery>>>([]);
+  const [bacExercises, setBacExercises] = useState<Exercise[]>([]);
+  const [bacExamMeta, setBacExamMeta] = useState<{ examId: string; title: string } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -205,6 +299,21 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
         setBlocks(bls);
         const con = await fetchConceptById(les.concept_id);
         setConcept(con);
+        const [prereqs, mast] = await Promise.all([
+          fetchPrerequisiteConcepts(les.concept_id),
+          user ? fetchConceptMastery(user.id) : Promise.resolve([]),
+        ]);
+        setPrerequisites(prereqs);
+        setMastery(mast);
+
+        if (con) {
+          const bac = await fetchBacExercisesForConcept(con.id);
+          setBacExercises(bac);
+          if (bac[0]) {
+            const ctx = await fetchBacExerciseContext(bac[0].id);
+            if (ctx) setBacExamMeta({ examId: ctx.exam.id, title: ctx.exam.title });
+          }
+        }
 
         // Update progress
         if (user) {
@@ -241,8 +350,18 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
       <div className="mb-6">
         <p className="text-xs text-content-subtle mb-1">{concept?.name ?? ''}</p>
         <h1 className="text-2xl font-bold text-content">{lesson.title}</h1>
-        {lesson.summary && <p className="text-content-muted mt-2">{lesson.summary}</p>}
+        {lesson.summary && <p className="text-content-muted mt-2"><MathText>{lesson.summary}</MathText></p>}
       </div>
+
+      <ConceptPrerequisiteList prerequisites={prerequisites} mastery={mastery} className="mb-6" />
+
+      <BacQuestionsPanel
+        exercises={bacExercises}
+        onStartExercise={(id) => onNavigate(`/practice/session?mode=bac&exercise=${id}`)}
+        examId={bacExamMeta?.examId}
+        examTitle={bacExamMeta?.title}
+        onStartFullExam={(id) => onNavigate(`/exams/${id}/study`)}
+      />
 
       <LessonRenderer blocks={blocks} conceptId={lesson.concept_id} />
 
@@ -251,7 +370,7 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
           <CheckCircle2 className="w-4 h-4" /> Mark as complete
         </button>
         <button onClick={() => onNavigate('/practice')} className="btn-secondary">
-          Practice exercises
+          {t('learn.practiceExercises')}
         </button>
       </div>
     </div>

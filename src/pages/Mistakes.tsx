@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, RefreshCw, ArrowRight, Clock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RefreshCw, ArrowRight, Clock, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { fetchMistakes, fetchExerciseById, fetchConceptById } from '@/lib/data';
 import type { Mistake, Exercise, Concept } from '@/types';
 import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/ui/Feedback';
+import { MathText } from '@/components/MathText';
 
 export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
@@ -36,14 +39,14 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
         setExercises(exMap);
         setConcepts(conMap);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load mistakes');
+        setError(e instanceof Error ? e.message : 'Erreur');
       } finally {
         setLoading(false);
       }
     })();
   }, [user]);
 
-  if (loading) return <LoadingState label="Loading your mistakes..." />;
+  if (loading) return <LoadingState label={t('common.loading')} />;
   if (error) return <ErrorState message={error} />;
 
   const filtered = mistakes.filter((m) => {
@@ -52,7 +55,6 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
     return true;
   });
 
-  // Group by category
   const categories = new Map<string, Mistake[]>();
   filtered.forEach((m) => {
     const cat = m.category;
@@ -62,37 +64,41 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
 
   const unresolvedCount = mistakes.filter((m) => !m.resolved).length;
 
+  const filterLabels = {
+    unresolved: t('mistakes.unresolved'),
+    resolved: t('mistakes.resolved'),
+    all: t('mistakes.all'),
+  };
+
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="My Mistakes"
-        subtitle="Track and learn from your errors."
+        title={t('mistakes.title')}
+        subtitle={t('mistakes.subtitle')}
         action={
           unresolvedCount > 0 ? (
             <button onClick={() => onNavigate('/practice?mode=weakness')} className="btn-primary">
-              <RefreshCw className="w-4 h-4" /> Practice my mistakes
+              <RefreshCw className="w-4 h-4" /> {t('mistakes.practiceMistakes')}
             </button>
           ) : undefined
         }
       />
 
-      {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="card p-4">
           <p className="text-2xl font-bold text-error-600 dark:text-error-400">{unresolvedCount}</p>
-          <p className="text-xs text-content-muted">Unresolved</p>
+          <p className="text-xs text-content-muted">{t('mistakes.unresolved')}</p>
         </div>
         <div className="card p-4">
           <p className="text-2xl font-bold text-success-600 dark:text-success-400">{mistakes.filter((m) => m.resolved).length}</p>
-          <p className="text-xs text-content-muted">Resolved</p>
+          <p className="text-xs text-content-muted">{t('mistakes.resolved')}</p>
         </div>
         <div className="card p-4">
           <p className="text-2xl font-bold text-content">{categories.size}</p>
-          <p className="text-xs text-content-muted">Categories</p>
+          <p className="text-xs text-content-muted">{t('mistakes.categories')}</p>
         </div>
       </div>
 
-      {/* Filter tabs */}
       <div className="flex gap-2 mb-4">
         {(['unresolved', 'resolved', 'all'] as const).map((f) => (
           <button
@@ -102,7 +108,7 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
               filter === f ? 'bg-primary-600 text-white' : 'bg-surface text-content-muted hover:bg-surface-hover border border-border'
             }`}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {filterLabels[f]}
           </button>
         ))}
       </div>
@@ -110,8 +116,8 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
       {filtered.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 className="w-6 h-6" />}
-          title={filter === 'unresolved' ? 'No unresolved mistakes!' : 'No mistakes found'}
-          description={filter === 'unresolved' ? 'Great work. Keep practicing to stay sharp.' : 'Mistakes will appear here when you answer incorrectly.'}
+          title={filter === 'unresolved' ? t('mistakes.noUnresolved') : t('mistakes.noMistakes')}
+          description={filter === 'unresolved' ? t('mistakes.noUnresolvedDesc') : t('mistakes.noMistakesDesc')}
         />
       ) : (
         <div className="space-y-6">
@@ -133,17 +139,27 @@ export function MistakesPage({ onNavigate }: { onNavigate: (p: string) => void }
                           {m.resolved ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm text-content">{ex?.body ?? 'Exercise not found'}</p>
+                          <p className="text-sm text-content"><MathText>{ex?.body ?? 'Exercice introuvable'}</MathText></p>
                           <div className="flex items-center gap-3 mt-2 text-xs text-content-subtle">
                             {con && <span>{con.name}</span>}
-                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(m.last_made_at).toLocaleDateString()}</span>
-                            {m.attempt_count > 1 && <span>{m.attempt_count} attempts</span>}
+                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(m.last_made_at).toLocaleDateString('fr-FR')}</span>
+                            {m.attempt_count > 1 && <span>{m.attempt_count} tentatives</span>}
                           </div>
                         </div>
-                        {!m.resolved && ex && (
-                          <button onClick={() => onNavigate(`/practice?mode=focus&concept=${m.concept_id}`)} className="btn-ghost text-xs flex-shrink-0">
-                            Practice <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
+                        {!m.resolved && (
+                          <div className="flex flex-col gap-1 flex-shrink-0">
+                            <button
+                              onClick={() => onNavigate(`/practice/session?mode=mistake-replay&mistake=${m.id}`)}
+                              className="btn-primary text-xs"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" /> {t('mistakes.replay')}
+                            </button>
+                            {ex && m.concept_id && (
+                              <button onClick={() => onNavigate(`/practice?mode=focus&concept=${m.concept_id}`)} className="btn-ghost text-xs">
+                                {t('learn.practiceExercises')} <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>

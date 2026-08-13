@@ -7,17 +7,27 @@ import { DifficultyDots } from '@/components/ui/Mastery';
 import {
   checkMultipleChoice, checkNumeric, checkTrueFalse, checkText, getExerciseConfig,
 } from '@/lib/answers';
-import { recordExerciseAttempt } from '@/lib/data';
+import { getExerciseParts, sourceTypeLabel, type ExercisePartConfig } from '@/lib/exercise-types';
+import { isCodeExerciseType } from '@/lib/subject-behavior';
+import { CodeExerciseRunner } from '@/components/lab/CodeExerciseRunner';
+import { recordExerciseAttempt, updateAttemptConfidence } from '@/lib/data';
+import { ConfidencePrompt } from '@/components/ui/ConfidencePrompt';
 import type { Exercise } from '@/types';
 
-interface PartConfig {
-  label: string;
-  question_type: string;
-  body?: string;
-  answer?: string | number | boolean;
-  tolerance?: number;
-  options?: string[];
-  correctIndex?: number;
+function evaluatePart(p: ExercisePartConfig, userVal: string | number | boolean | undefined): boolean {
+  if (p.question_type === 'numeric') {
+    return checkNumeric(String(userVal ?? ''), String(p.answer ?? ''), p.tolerance ?? 0.01).correct;
+  }
+  if (p.question_type === 'true_false') {
+    return checkTrueFalse(userVal as boolean, p.answer as boolean).correct;
+  }
+  if (p.question_type === 'multiple_choice') {
+    return checkMultipleChoice(userVal as number, p.correctIndex ?? 0).correct;
+  }
+  if (p.question_type === 'text') {
+    return checkText(String(userVal ?? ''), String(p.answer ?? '')).correct;
+  }
+  return false;
 }
 
 export function ExerciseRunner({
@@ -29,6 +39,8 @@ export function ExerciseRunner({
   onNext,
   onNavigate,
   sessionId,
+  collectionTitle,
+  itemLabel,
 }: {
   exercise: Exercise;
   reason?: string;
@@ -38,6 +50,8 @@ export function ExerciseRunner({
   onNext: () => void;
   onNavigate: (p: string) => void;
   sessionId: string | null;
+  collectionTitle?: string;
+  itemLabel?: string;
 }) {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -47,46 +61,46 @@ export function ExerciseRunner({
   const [result, setResult] = useState<{ correct: boolean; explanation?: string } | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [solutionShown, setSolutionShown] = useState(false);
+  const [partResults, setPartResults] = useState<Record<number, boolean>>({});
   const [startTime] = useState(Date.now());
+  const [lastAttemptId, setLastAttemptId] = useState<string | null>(null);
+  const [showConfidence, setShowConfidence] = useState(false);
+  const [confidenceDone, setConfidenceDone] = useState(false);
 
   const config = getExerciseConfig(exercise);
   const hints = exercise.hints ?? [];
-  const parts = (exercise.config?.parts as PartConfig[] | undefined) ?? [];
+  const parts = getExerciseParts(exercise.config);
   const isMultiPart = exercise.question_type === 'multi_part' && parts.length > 0;
 
-  const sourceLabel =
-    exercise.source_type === 'platform_generated'
-      ? 'Exercice généré par la plateforme'
-      : exercise.source_type === 'bac'
-        ? 'BAC'
-        : exercise.source_type === 'lycee'
-          ? 'Lycée / série'
-          : exercise.source_type === 'devoir_controle'
-            ? 'Devoir de contrôle'
-            : exercise.source_type === 'devoir_synthese'
-              ? 'Devoir de synthèse'
-              : null;
+  const sourceLabel = sourceTypeLabel(exercise.source_type ?? null);
 
-  const evaluate = (): { correct: boolean; explanation?: string } => {
+  if (isCodeExerciseType(exercise.question_type)) {
+    return (
+      <CodeExerciseRunner
+        exercise={exercise}
+        sessionId={sessionId}
+        onDone={async (ok) => {
+          await onAnswer(ok);
+          onNext();
+        }}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  const evaluate = (): { correct: boolean; explanation?: string; partResults?: Record<number, boolean> } => {
     if (isMultiPart) {
+      const results: Record<number, boolean> = {};
       let allCorrect = true;
       for (let i = 0; i < parts.length; i++) {
-        const p = parts[i];
-        const userVal = partAnswers[i];
-        let ok = false;
-        if (p.question_type === 'numeric') {
-          ok = checkNumeric(String(userVal ?? ''), String(p.answer ?? ''), p.tolerance ?? 0.01).correct;
-        } else if (p.question_type === 'true_false') {
-          ok = checkTrueFalse(userVal as boolean, p.answer as boolean).correct;
-        } else if (p.question_type === 'multiple_choice') {
-          ok = checkMultipleChoice(userVal as number, p.correctIndex ?? 0).correct;
-        } else if (p.question_type === 'text') {
-          ok = checkText(String(userVal ?? ''), String(p.answer ?? '')).correct;
-        }
+        const ok = evaluatePart(parts[i], partAnswers[i]);
+        results[i] = ok;
         if (!ok) allCorrect = false;
       }
+      setPartResults(results);
       return {
         correct: allCorrect,
+        partResults: results,
         explanation: allCorrect ? exercise.solution ?? undefined : (exercise.common_mistakes?.[0] ?? 'Vérifie chaque partie.'),
       };
     }
@@ -119,23 +133,44 @@ export function ExerciseRunner({
     await onAnswer(res.correct);
 
     if (user) {
-      await recordExerciseAttempt(user.id, exercise, {
+      const recorded = await recordExerciseAttempt(user.id, exercise, {
         isCorrect: res.correct,
         answer: isMultiPart ? partAnswers : answer,
         hintsUsed: hintsShown,
         timeSpentSeconds: Math.round((Date.now() - startTime) / 1000),
         sessionId,
       });
+      setLastAttemptId(recorded.attemptId);
+      const shouldAsk =
+        !res.correct || hintsShown > 0 || Math.random() < 0.35;
+      setShowConfidence(shouldAsk);
     }
+  };
+
+  const handleConfidence = async (level: number) => {
+    if (lastAttemptId) {
+      await updateAttemptConfidence(lastAttemptId, level).catch(() => {});
+    }
+    setShowConfidence(false);
+    setConfidenceDone(true);
+  };
+
+  const handleSkipConfidence = () => {
+    setShowConfidence(false);
+    setConfidenceDone(true);
   };
 
   const handleNext = () => {
     setAnswer(null);
     setPartAnswers({});
+    setPartResults({});
     setSubmitted(false);
     setResult(null);
     setHintsShown(0);
     setSolutionShown(false);
+    setLastAttemptId(null);
+    setShowConfidence(false);
+    setConfidenceDone(false);
     onNext();
   };
 
@@ -153,6 +188,11 @@ export function ExerciseRunner({
       </div>
 
       <div className="card p-6">
+        {collectionTitle && (
+          <p className="text-xs font-medium text-primary-600 dark:text-primary-400 mb-3">
+            {collectionTitle}{itemLabel ? ` · ${itemLabel}` : ''}
+          </p>
+        )}
         {reason && (
           <div className="rounded-xl bg-surface-muted px-4 py-2.5 mb-4">
             <p className="text-xs text-content-muted">
@@ -174,8 +214,15 @@ export function ExerciseRunner({
         {isMultiPart ? (
           <div className="space-y-4">
             {parts.map((part, i) => (
-              <div key={i} className="border-l-2 border-primary-300 dark:border-primary-500/40 pl-4">
-                <p className="text-sm font-semibold text-content mb-2">{part.label}</p>
+              <div key={i} className={`border-l-2 pl-4 ${submitted ? (partResults[i] ? 'border-success-500' : 'border-error-500') : 'border-primary-300 dark:border-primary-500/40'}`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <p className="text-sm font-semibold text-content">{part.label}</p>
+                  {submitted && (
+                    partResults[i]
+                      ? <CheckCircle2 className="w-4 h-4 text-success-500" />
+                      : <XCircle className="w-4 h-4 text-error-500" />
+                  )}
+                </div>
                 {part.body && <p className="text-sm text-content-muted mb-2"><MathText>{part.body}</MathText></p>}
                 {part.question_type === 'numeric' && (
                   <input
@@ -305,14 +352,18 @@ export function ExerciseRunner({
           </div>
         )}
 
+        {submitted && showConfidence && (
+          <ConfidencePrompt onSelect={handleConfidence} onSkip={handleSkipConfidence} />
+        )}
+
         <div className="mt-6 flex gap-3 flex-wrap">
           {!submitted ? (
             <button type="button" onClick={handleSubmit} disabled={!canSubmit} className="btn-primary">{t('common.submit')}</button>
-          ) : (
+          ) : !showConfidence ? (
             <button type="button" onClick={handleNext} className="btn-primary">
               {index + 1 >= total ? 'Terminer' : t('common.next')} <ChevronRight className="w-4 h-4" />
             </button>
-          )}
+          ) : null}
           <button type="button" onClick={() => onNavigate('/practice')} className="btn-ghost">{t('common.exit')}</button>
         </div>
       </div>
