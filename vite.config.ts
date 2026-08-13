@@ -16,16 +16,22 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (!id.includes('node_modules')) {
-            if (id.includes('/lib/viz/') || id.includes('/components/viz/')) return 'viz';
-            if (id.includes('/lib/sim/') || id.includes('/components/tools/')) return 'sim-tools';
-            if (id.includes('/content/')) return 'content';
-            return undefined;
+          if (id.includes('node_modules')) {
+            if (id.includes('katex')) return 'katex';
+            if (id.includes('@supabase')) return 'supabase';
+            if (
+              id.includes('react-dom') ||
+              id.includes('/react/') ||
+              id.includes('lucide-react')
+            ) {
+              return 'react-vendor';
+            }
+            return 'vendor';
           }
-          if (id.includes('katex')) return 'katex';
-          if (id.includes('@supabase')) return 'supabase';
-          if (id.includes('react-dom') || id.includes('/react/')) return 'react-vendor';
-          return 'vendor';
+          if (id.includes('/content/')) return 'content';
+          if (id.includes('/lib/viz/') || id.includes('/components/viz/')) return 'viz';
+          if (id.includes('/lib/sim/') || id.includes('/components/sim/')) return 'sim';
+          return undefined;
         },
       },
     },
