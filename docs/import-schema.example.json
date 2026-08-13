@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "source": {
+    "name": "Import personnalisé",
+    "type": "teacher",
+    "is_official": false
+  },
+  "subjects": [
+    {
+      "slug": "mathematiques",
+      "name": "Mathématiques",
+      "is_demo": true,
+      "chapters": [
+        {
+          "slug": "exemple-chapitre",
+          "name": "Chapitre exemple",
+          "is_demo": true,
+          "topics": [
+            {
+              "slug": "exemple-topic",
+              "name": "Topic exemple",
+              "concepts": [
+                {
+                  "slug": "exemple-concept",
+                  "name": "Concept exemple",
+                  "lessons": [
+                    {
+                      "slug": "lecon-exemple",
+                      "title": "Leçon exemple",
+                      "estimated_minutes": 10,
+                      "blocks": [
+                        {
+                          "block_type": "heading",
+                          "sort_order": 1,
+                          "data": { "text": "Titre de leçon" }
+                        },
+                        {
+                          "block_type": "explanation",
+                          "sort_order": 2,
+                          "data": { "text": "Texte explicatif avec $x^2$." }
+                        }
+                      ]
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "question_type": "numeric",
+                      "difficulty": 2,
+                      "body": "Calcule $2+2$.",
+                      "config": { "answer": "4" },
+                      "solution": "4",
+                      "hints": ["Additionne."],
+                      "is_demo": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

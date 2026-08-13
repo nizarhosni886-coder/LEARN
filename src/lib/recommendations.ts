@@ -1,0 +1,104 @@
+import type { ConceptMastery, Mistake, ReviewItem, LessonProgress, Lesson, Concept, ExamSet } from '@/types';
+import { masteryLabel } from '@/components/ui/Mastery';
+
+export interface TodayTask {
+  title: string;
+  subject: string;
+  estimatedTime: string;
+  difficulty: string;
+  reason: string;
+  type: 'review' | 'learn' | 'practice' | 'challenge';
+  action: string;
+}
+
+export interface RecommendationInput {
+  mastery: ConceptMastery[];
+  mistakes: Mistake[];
+  reviewItems: ReviewItem[];
+  lessonProgress: LessonProgress[];
+  lastLesson: Lesson | null;
+  lastLessonConcept: Concept | null;
+  conceptNames: Record<string, string>;
+  subjectNames: Record<string, string>;
+  conceptSubjects: Record<string, string>;
+  demoExams: ExamSet[];
+}
+
+export function generateTodayPlan(input: RecommendationInput): TodayTask[] {
+  const tasks: TodayTask[] = [];
+  const unresolved = input.mistakes.filter((m) => !m.resolved);
+  const weak = [...input.mastery]
+    .filter((m) => m.mastery_score < 60)
+    .sort((a, b) => a.mastery_score - b.mastery_score);
+  const dueReviews = input.reviewItems.filter(
+    (r) => new Date(r.next_review_at).getTime() <= Date.now(),
+  );
+
+  if (dueReviews.length > 0) {
+    const conceptId = dueReviews[0].concept_id;
+    const name = input.conceptNames[conceptId] ?? 'Concept';
+    tasks.push({
+      title: `Réviser : ${name}`,
+      subject: input.subjectNames[input.conceptSubjects[conceptId] ?? ''] ?? 'Adaptatif',
+      estimatedTime: '15 min',
+      difficulty: 'Moyen',
+      reason: 'Cet élément est programmé pour la révision aujourd\'hui.',
+      type: 'review',
+      action: '/practice?mode=review',
+    });
+  }
+
+  if (weak.length > 0) {
+    const w = weak[0];
+    const name = input.conceptNames[w.concept_id] ?? masteryLabel(w.mastery_score);
+    tasks.push({
+      title: `Renforcer : ${name}`,
+      subject: input.subjectNames[input.conceptSubjects[w.concept_id] ?? ''] ?? 'Adaptatif',
+      estimatedTime: '15 min',
+      difficulty: 'Moyen',
+      reason: `Ta maîtrise est à ${w.mastery_score} % — renforce ce concept.`,
+      type: 'practice',
+      action: `/practice?mode=focus&concept=${w.concept_id}`,
+    });
+  }
+
+  if (unresolved.length > 0) {
+    tasks.push({
+      title: 'Travailler mes erreurs',
+      subject: 'Adaptatif',
+      estimatedTime: '10 min',
+      difficulty: 'Moyen',
+      reason: `${unresolved.length} erreur${unresolved.length > 1 ? 's' : ''} non résolue${unresolved.length > 1 ? 's' : ''}.`,
+      type: 'practice',
+      action: '/practice?mode=weakness',
+    });
+  }
+
+  const lastProg = input.lessonProgress.find((p) => p.lesson_id === input.lastLesson?.id);
+  if (input.lastLesson && lastProg?.status !== 'completed') {
+    tasks.push({
+      title: `Continuer : ${input.lastLesson.title}`,
+      subject: input.lastLessonConcept?.name ?? 'Leçon',
+      estimatedTime: `${input.lastLesson.estimated_minutes} min`,
+      difficulty: 'Moyen',
+      reason: 'Reprends là où tu t\'es arrêté.',
+      type: 'learn',
+      action: `/learn/lesson/${input.lastLesson.id}`,
+    });
+  }
+
+  const demoExam = input.demoExams.find((e) => e.is_demo) ?? input.demoExams[0];
+  if (demoExam) {
+    tasks.push({
+      title: 'Défi BAC (démo)',
+      subject: 'Examen',
+      estimatedTime: `${demoExam.time_limit_minutes ?? 30} min`,
+      difficulty: 'Difficile',
+      reason: 'Entraînement en conditions d\'examen — contenu démo, non officiel.',
+      type: 'challenge',
+      action: `/exams/${demoExam.id}/exam`,
+    });
+  }
+
+  return tasks.slice(0, 6);
+}

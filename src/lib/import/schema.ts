@@ -1,0 +1,79 @@
+export interface ImportExercise {
+  slug?: string;
+  question_type: string;
+  difficulty: number;
+  body: string;
+  config?: Record<string, unknown>;
+  solution?: string;
+  solution_steps?: string[];
+  hints?: string[];
+  common_mistakes?: string[];
+  tags?: string[];
+  estimated_seconds?: number;
+  is_demo?: boolean;
+}
+
+export interface ImportLessonBlock {
+  block_type: string;
+  sort_order: number;
+  data: Record<string, unknown>;
+  is_demo?: boolean;
+}
+
+export interface ImportLesson {
+  slug: string;
+  title: string;
+  summary?: string;
+  estimated_minutes?: number;
+  is_demo?: boolean;
+  blocks?: ImportLessonBlock[];
+}
+
+export interface ImportConcept {
+  slug: string;
+  name: string;
+  description?: string;
+  is_demo?: boolean;
+  skills?: Array<{ slug: string; name: string; description?: string }>;
+  lessons?: ImportLesson[];
+  exercises?: ImportExercise[];
+}
+
+export interface ImportTopic {
+  slug: string;
+  name: string;
+  description?: string;
+  is_demo?: boolean;
+  concepts?: ImportConcept[];
+}
+
+export interface ImportChapter {
+  slug: string;
+  name: string;
+  description?: string;
+  is_demo?: boolean;
+  topics?: ImportTopic[];
+}
+
+export interface ImportSubject {
+  slug: string;
+  name: string;
+  description?: string;
+  color?: string;
+  is_demo?: boolean;
+  chapters?: ImportChapter[];
+}
+
+export interface ImportPayload {
+  version: 1;
+  source?: { name: string; type?: string; is_official?: boolean };
+  subjects?: ImportSubject[];
+  exercises?: ImportExercise[];
+}
+
+export function validateImportPayload(data: unknown): ImportPayload {
+  if (!data || typeof data !== 'object') throw new Error('JSON invalide');
+  const payload = data as ImportPayload;
+  if (payload.version !== 1) throw new Error('Version d\'import non supportée (attendu: 1)');
+  return payload;
+}
