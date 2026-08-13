@@ -121,23 +121,14 @@ export const CHIMIE_LAB_INDEX: ChimieLabEntry[] = [
     ],
   },
   {
-    conceptSlug: 'proprietes-chimiques-alcools',
-    chapterSlug: 'alcools',
-    simType: 'alcohol_tests',
-    title: 'Propriétés chimiques des alcools',
-    investigation: [
-      'Associe tests (Na métallique, oxydants) aux propriétés.',
-      'Distingue réactivité selon le type d\'alcool.',
-    ],
-  },
-  {
-    conceptSlug: 'synthese-chimie-organique',
-    chapterSlug: 'alcools',
+    conceptSlug: 'applications-alcools',
+    chapterSlug: 'oxydation-alcools',
     simType: 'oxidation_pathway',
-    title: 'Synthèse et transformations organiques',
+    title: 'Synthèse et transformations organiques (BAC)',
     investigation: [
       'Enchaîne estérification / oxydation selon le schéma du manuel.',
       'Justifie le produit majoritaire attendu.',
+      'Relie nomenclature et tests caractéristiques.',
     ],
   },
 ];

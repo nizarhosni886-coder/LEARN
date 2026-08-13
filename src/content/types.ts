@@ -48,6 +48,12 @@ export interface ConceptPedagogy {
   sourceDocument?: string;
   sourcePages?: string;
   verificationState?: 'manual' | 'structure_only' | 'ocr_unverified' | 'reviewed';
+  /** Language-specific pedagogy (content stays in the subject's locale). */
+  vocabulary?: Array<{ term: string; definition: string }>;
+  readingPassage?: { title: string; text: string; questions?: string[] };
+  grammarRule?: { title: string; rule: string; examples?: string[] };
+  writingPrompt?: { title: string; prompt: string; rubric?: string[] };
+  modelAnswer?: { title: string; text: string };
 }
 
 export interface ConceptDef {

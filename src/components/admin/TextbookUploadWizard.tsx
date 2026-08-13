@@ -122,6 +122,11 @@ export function TextbookUploadWizard({ onStaged }: { onStaged?: (jobId: string) 
         <h3 className="font-semibold text-content">{t('admin.textbookWizardTitle')}</h3>
       </div>
       <p className="text-sm text-content-muted">{t('admin.textbookWizardHelp')}</p>
+      {templateId === 'language' && (
+        <p className="text-sm rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-100 px-3 py-2">
+          {t('admin.languageWizardBanner')}
+        </p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">

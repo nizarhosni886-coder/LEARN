@@ -3,6 +3,21 @@ import type { ConceptDef } from './types';
 
 type PartialPedagogy = Partial<ConceptDef['pedagogy']> & Pick<ConceptDef['pedagogy'], 'intro' | 'conceptual'>;
 
+const CHIMIE_SOURCE_PAGES: Record<string, string> = {
+  'dosage-acide-base': 'pp. 7–22',
+  'oxydoreduction-dosage': 'pp. 23–44',
+  'mesure-physique': 'pp. 45–68',
+  concentration: 'pp. 69–94',
+  'electrolyse-base': 'pp. 95–115',
+  accumulateurs: 'pp. 116–129',
+  'alcools-structure': 'pp. 130–148',
+  'alcools-proprietes': 'pp. 149–164',
+  'oxydation-menagee': 'pp. 165–180',
+  'applications-alcools': 'pp. 181–195',
+};
+
+const CHIMIE_SOURCE = 'Manuel officiel — Chimie 4ème SI (CNP, Tunisie)';
+
 export const CHIMIE_PEDAGOGY: Record<string, PartialPedagogy> = {
   'dosage-acide-base': {
     intro: 'Le dosage acide-base permet de déterminer la concentration d\'une espèce en solution par réaction avec un réactif titrant de concentration connue.',
@@ -91,9 +106,9 @@ export const CHIMIE_PEDAGOGY: Record<string, PartialPedagogy> = {
     verificationState: 'manual',
   },
   'alcools-structure': {
-    intro: 'Alcools saturés : groupe -OH sur chaîne carbonée.',
-    conceptual: 'Nomenclature -ol, numéroter -OH.',
-    formal: 'CₙH₂ₙ₊₁OH (primaire linéaire).',
+    intro: 'Les alcools aliphatiques saturés portent le groupe hydroxyle -OH sur une chaîne carbonée saturée. Leur nomenclature suit la règle du -ol avec numérotation minimale du porteur -OH.',
+    conceptual: 'Le groupe -OH confère des propriétés intermédiaires entre les alcanes et l\'eau : liaison hydrogène, solubilité partielle, réactivité nucléophile. On distingue alcools primaires, secondaires et tertiaires selon le carbone porteur.',
+    formal: 'Nom IUPAC : alcan + ol (éthanol, propan-1-ol). Formule générale CₙH₂ₙ₊₁OH pour les primaires linéaires.',
     prediction: { question: 'Groupe caractéristique des alcools ?', hint: '-OH.', explanation: 'Hydroxyle.' },
     workedExample: { title: 'CH₃-CH₂-OH', steps: ['2 C → éthanol'] },
     practice: { question: 'CH₃OH est un alcool.', questionType: 'true_false', answer: true, explanation: 'Méthanol.' },
@@ -105,9 +120,9 @@ export const CHIMIE_PEDAGOGY: Record<string, PartialPedagogy> = {
     verificationState: 'manual',
   },
   'alcools-proprietes': {
-    intro: 'Liaisons H → solubilité et Tb élevés. Tests : Na, esters, oxydation.',
-    conceptual: 'Solubilité diminue si chaîne longue.',
-    formal: 'Petits alcools miscibles à l\'eau.',
+    intro: 'Les propriétés physiques des alcools (solubilité, point d\'ébullition) s\'expliquent par les liaisons hydrogène. Les tests caractéristiques (Na métallique, estérification, oxydants ménagers) permettent l\'identification au BAC.',
+    conceptual: 'Solubilité dans l\'eau diminue lorsque la chaîne carbonée s\'allonge. Les petits alcools sont miscibles ; au-delà de 4–5 carbones, miscibilité limitée. Le test au sodium libère du dihydrogène.',
+    formal: 'Test Na : 2 R-OH + 2 Na → 2 R-O-Na + H₂. Liaisons H intermoléculaires → Tb plus élevé que alcanes de masse comparable.',
     prediction: { question: 'Méthanol miscible eau ?', hint: 'Petite chaîne.', explanation: 'Oui.' },
     workedExample: { title: 'Test Na', steps: ['Alcool + Na → H₂'] },
     practice: { question: 'Liaisons H expliquent solubilité petits alcools.', questionType: 'true_false', answer: true, explanation: 'Interactions eau.' },
@@ -161,6 +176,8 @@ export function mergeChimiePedagogy(concept: ConceptDef): ConceptDef {
       workedExample: extra.workedExample ?? concept.pedagogy.workedExample,
       practice: extra.practice ?? concept.pedagogy.practice,
       checkpoint: extra.checkpoint ?? concept.pedagogy.checkpoint,
+      sourceDocument: extra.sourceDocument ?? concept.pedagogy.sourceDocument ?? CHIMIE_SOURCE,
+      sourcePages: extra.sourcePages ?? CHIMIE_SOURCE_PAGES[concept.slug] ?? concept.pedagogy.sourcePages,
     },
   };
 }

@@ -81,5 +81,15 @@ module.exports = {
     names: ['Compréhension', 'Grammaire', 'Expression écrite', 'Préparation BAC'],
     manualStarts: [1, 30, 60, 90],
     keyPatterns: [/chapitre/gi, /grammar/gi, /grammaire/gi, /comprehension/gi],
+    comprehensionPatterns: [/comprehension/gi, /reading/gi, /فهم/gi, /Leseverstehen/gi, /понимание/gi],
+    vocabPatterns: [/[:—–\-]/, /\d+[\.\)]/],
+    grammarPatterns: [/règle/gi, /grammar/gi, /grammaire/gi, /قاعدة/gi, /Regel/gi, /грамматик/gi],
+    writingPatterns: [/sujet/gi, /expression/gi, /essay/gi, /rédaction/gi, /تعبير/gi, /Aufsatz/gi, /сочинение/gi],
+    chapterRanges: {
+      comprehension: { start: 0, end: 0.25 },
+      grammaire: { start: 0.25, end: 0.5 },
+      expression: { start: 0.5, end: 0.75 },
+      bac: { start: 0.75, end: 1 },
+    },
   }),
 };

@@ -356,6 +356,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
           <div className="rounded-xl border border-primary-200 dark:border-primary-500/30 bg-primary-50/50 dark:bg-primary-500/5 p-4 space-y-3">
             <h3 className="font-semibold text-content">{t('admin.curriculumImportTitle')}</h3>
             <p className="text-sm text-content-muted">{t('admin.curriculumImportHelp')}</p>
+            <p className="text-sm text-content-muted">{t('admin.languageCurriculumNote')}</p>
             <button
               onClick={handleImportCurriculum}
               disabled={curriculumImporting}

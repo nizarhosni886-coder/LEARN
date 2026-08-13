@@ -6,7 +6,7 @@ type Block = {
   data: Record<string, unknown>;
 };
 
-function qData(
+export function qData(
   q: ConceptDef['pedagogy']['practice'] | ConceptDef['pedagogy']['checkpoint']
 ): Record<string, unknown> {
   const base: Record<string, unknown> = {

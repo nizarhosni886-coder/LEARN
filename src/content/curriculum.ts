@@ -1,4 +1,4 @@
-import type { ImportPayload } from '@/lib/import/schema';
+import type { ImportPayload, ImportExercise } from '@/lib/import/schema';
 import { buildConceptLesson } from './lesson-builder';
 import { stableId, PLATFORM_SOURCE_ID } from './stable-id';
 import type { SubjectDef, ConceptDef } from './types';
@@ -27,6 +27,8 @@ import { informatiqueProgrammationChapters } from './informatique-programmation'
 import { informatiqueWebChapters } from './informatique-web';
 import { informatiqueBddChapters } from './informatique-bdd';
 import { chimieChapters } from './chimie';
+import { CHIMIE_EXERCISES } from './chimie-exercises';
+import { LANGUAGE_EXERCISES } from './languages/language-exercises';
 import {
   frenchChapters,
   englishChapters,
@@ -138,6 +140,27 @@ function chapterPrereqSlugs(subjectSlug: string, chapterSlug: string): string[] 
   return def?.requiresChapterSlugs ?? [];
 }
 
+function exercisesForConcept(subjectSlug: string, conceptSlug: string): ImportExercise[] {
+  const seeds = [
+    ...LANGUAGE_EXERCISES.filter(
+      (e) => e.subject_slug === subjectSlug && e.concept_slug === conceptSlug,
+    ),
+    ...CHIMIE_EXERCISES.filter(
+      (e) => e.subject_slug === subjectSlug && e.concept_slug === conceptSlug,
+    ),
+  ];
+  return seeds.map((e) => ({
+    slug: e.slug,
+    question_type: e.question_type,
+    difficulty: e.difficulty,
+    body: e.body,
+    config: e.config,
+    solution: e.solution,
+    hints: e.hints,
+    tags: e.tags,
+  }));
+}
+
 function conceptPrereqSlugs(subjectSlug: string, conceptSlug: string): string[] {
   const def = CONCEPT_PREREQUISITES.find(
     (p) => p.subjectSlug === subjectSlug && p.conceptSlug === conceptSlug,
@@ -148,7 +171,7 @@ function conceptPrereqSlugs(subjectSlug: string, conceptSlug: string): string[] 
 function buildLessonBlocks(subjectSlug: string, concept: ConceptDef, chapterName: string) {
   const meta = SUBJECT_REGISTRY_BY_SLUG[subjectSlug];
   if (meta?.pedagogicalMode === 'language') {
-    return buildLanguageLesson(concept, subjectSlug);
+    return buildLanguageLesson(concept, chapterName);
   }
   if (meta?.pedagogicalMode === 'chemistry') {
     return buildChemistryLesson(concept, chapterName);
@@ -262,7 +285,7 @@ export function buildCurriculumImportPayload(): ImportPayload {
                   })),
                 },
               ],
-              exercises: [],
+              exercises: exercisesForConcept(subject.slug, concept.slug),
             })),
           })),
         })),

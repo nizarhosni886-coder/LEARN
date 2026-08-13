@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "pdf:extract": "node scripts/extract-pdf-outline.cjs all",
+    "pdf:pedagogy": "node scripts/build-language-pedagogy.cjs",
     "pdf:map": "node scripts/build-curriculum-map.cjs",
     "curriculum:export": "tsx --eval \"import { buildCurriculumImportPayload } from './src/content/curriculum.ts'; import fs from 'fs'; fs.writeFileSync('content/curriculum-export.json', JSON.stringify(buildCurriculumImportPayload()));\"",
     "curriculum:sql": "node scripts/curriculum-to-sql.cjs",

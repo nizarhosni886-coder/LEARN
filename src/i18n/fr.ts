@@ -505,6 +505,10 @@ export const fr = {
     curriculumImportTitle: 'Curriculum BAC Master (13 matières)',
     curriculumImportHelp:
       'Installe le curriculum complet : Math, Physique, Chimie, 5 pistes Informatique et 5 langues — leçons structurées avec références aux manuels officiels.',
+    languageCurriculumNote:
+      'Langues (FR, EN, AR, DE, RU) : placez les PDF à la racine, exécutez npm run pdf:extract puis npm run pdf:pedagogy, puis importez ici. Le wizard PDF ne produit que la structure pour les langues.',
+    languageWizardBanner:
+      'Les langues utilisent l\'import curriculum intégré après extraction PDF locale (npm run pdf:pedagogy) — le wizard ne produit que la structure.',
     curriculumImportButton: 'Importer le curriculum BAC Master',
     labImportTitle: 'Exercices atelier code (Python / Web / PHP / Qt)',
     labImportHelp: 'Importe 10 exercices démo : Python, Web, PHP (prédiction) et Qt (.ui upload + signaux).',

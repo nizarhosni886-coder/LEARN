@@ -2,28 +2,9 @@ import type { ImportLessonBlock } from '@/lib/import/schema';
 import type { ConceptDef } from './types';
 import { equationArrow } from '@/lib/chem-render';
 import { getChimieLabForConcept } from './chimie-lab-index';
+import { buildConceptLesson } from './lesson-builder';
 import { enrichInformatiqueConcept } from './informatique-pedagogy';
 import { QT_STARTER_UI } from '@/lib/sandbox/qt-ui-validator';
-
-function chemQData(
-  q: ConceptDef['pedagogy']['practice'] | ConceptDef['pedagogy']['checkpoint'],
-): Record<string, unknown> {
-  const base: Record<string, unknown> = {
-    questionType: q.questionType,
-    question: q.question,
-    explanation: q.explanation,
-  };
-  if (q.questionType === 'multiple_choice') {
-    base.options = q.options;
-    base.correctIndex = q.correctIndex;
-  } else if (q.questionType === 'numeric') {
-    base.answer = String(q.answer);
-    base.tolerance = q.tolerance ?? 0.01;
-  } else {
-    base.answer = q.answer;
-  }
-  return base;
-}
 
 /** Minimal lesson blocks for non-STEM subjects (Phase G skeleton). */
 export function buildSkeletonLesson(concept: {
@@ -363,56 +344,31 @@ export function buildLanguageSkeletonLesson(concept: {
   ];
 }
 
-/** Chemistry lesson — full pipeline for all concepts with optional lab sim. */
+/** Chemistry lesson — STEM pipeline + chemical equation and lab sim blocks. */
 export function buildChemistryLesson(concept: ConceptDef, chapterName: string): ImportLessonBlock[] {
   const p = concept.pedagogy;
   const lab = getChimieLabForConcept(concept.slug);
-  let order = 1;
-  const blocks: ImportLessonBlock[] = [
-    { block_type: 'heading', sort_order: order++, data: { text: concept.name, level: 2 } },
+  const stemBlocks = buildConceptLesson(concept, chapterName);
+
+  const chemBlocks: ImportLessonBlock[] = [
     {
-      block_type: 'explanation',
-      sort_order: order++,
-      data: { text: `**Chapitre : ${chapterName}**\n\n${p.intro}\n\n${p.conceptual}` },
+      block_type: 'chemical_equation',
+      sort_order: 0,
+      data: {
+        reactants: concept.slug.includes('dosage') ? 'H3O+ + OH-' : 'Réactifs',
+        products: concept.slug.includes('dosage') ? '2 H2O' : 'Produits',
+        conditions: concept.slug.includes('dosage') ? 'neutralisation' : undefined,
+        note: concept.slug.includes('dosage')
+          ? equationArrow('H3O+ + OH-', '2 H2O', 'neutralisation')
+          : 'Équation — voir manuel CNP.',
+      },
     },
   ];
 
-  if (p.formal) {
-    blocks.push({ block_type: 'explanation', sort_order: order++, data: { text: `### Traitement formel\n\n${p.formal}` } });
-  }
-  if (p.formula) {
-    blocks.push({
-      block_type: 'formula',
-      sort_order: order++,
-      data: {
-        text: p.formula.text,
-        meaning: p.formula.meaning,
-        variables: p.formula.variables,
-        conditions: p.formula.conditions,
-        manipulation: p.formula.manipulation,
-      },
-    });
-  }
-
-  blocks.push({
-    block_type: 'chemical_equation',
-    sort_order: order++,
-    data: {
-      reactants: concept.slug.includes('dosage') ? 'H3O+ + OH-' : 'Réactifs',
-      products: concept.slug.includes('dosage') ? '2 H2O' : 'Produits',
-      conditions: concept.slug.includes('dosage') ? 'neutralisation' : undefined,
-      note: concept.slug.includes('dosage') ? equationArrow('H3O+ + OH-', '2 H2O', 'neutralisation') : 'Équation — voir manuel CNP.',
-    },
-  });
-
-  if (p.workedExample?.steps?.length) {
-    blocks.push({ block_type: 'worked_example', sort_order: order++, data: { title: p.workedExample.title, steps: p.workedExample.steps } });
-  }
-
   if (lab) {
-    blocks.push({
+    chemBlocks.push({
       block_type: 'interactive_simulation',
-      sort_order: order++,
+      sort_order: 0,
       data: {
         title: lab.title,
         config: {
@@ -427,52 +383,33 @@ export function buildChemistryLesson(concept: ConceptDef, chapterName: string): 
     });
   }
 
-  if (p.prediction?.question) {
-    blocks.push({
-      block_type: 'prediction',
-      sort_order: order++,
-      data: { question: p.prediction.question, hint: p.prediction.hint, explanation: p.prediction.explanation },
+  let insertAt = stemBlocks.findIndex((b) => b.block_type === 'formula');
+  if (insertAt >= 0) insertAt += 1;
+  else {
+    const vizIdx = stemBlocks.findIndex(
+      (b) => b.block_type === 'interactive_simulation' || b.block_type === 'interactive_graph',
+    );
+    insertAt = vizIdx >= 0 ? vizIdx + 1 : 4;
+  }
+
+  const merged: ImportLessonBlock[] = [
+    ...stemBlocks.slice(0, insertAt),
+    ...chemBlocks,
+    ...stemBlocks.slice(insertAt),
+  ];
+
+  if (!merged.some((b) => b.block_type === 'source_reference')) {
+    merged.push({
+      block_type: 'source_reference',
+      sort_order: 0,
+      data: {
+        text: 'Contenu chimie — pipeline dédié aligné sur chimie.pdf (CNP).',
+        document: p.sourceDocument ?? 'chimie.pdf',
+        pages: p.sourcePages ?? null,
+        verification_state: p.verificationState ?? 'manual',
+      },
     });
   }
 
-  if (p.practice?.question) {
-    blocks.push({
-      block_type: 'question',
-      sort_order: order++,
-      data: chemQData(p.practice),
-    });
-  }
-
-  if (p.checkpoint?.question) {
-    blocks.push({
-      block_type: 'checkpoint',
-      sort_order: order++,
-      data: chemQData(p.checkpoint),
-    });
-  }
-
-  if (p.commonMistakes?.length) {
-    blocks.push({ block_type: 'common_mistakes', sort_order: order++, data: { mistakes: p.commonMistakes } });
-  }
-
-  if (p.recognition) {
-    blocks.push({
-      block_type: 'recognition_guide',
-      sort_order: order++,
-      data: { recognition: p.recognition, bacApplication: p.bacApplication },
-    });
-  }
-
-  blocks.push({
-    block_type: 'source_reference',
-    sort_order: order++,
-    data: {
-      text: 'Contenu chimie — pipeline dédié aligné sur chimie.pdf (CNP).',
-      document: p.sourceDocument ?? 'chimie.pdf',
-      pages: p.sourcePages ?? null,
-      verification_state: p.verificationState ?? 'manual',
-    },
-  });
-
-  return blocks;
+  return merged.map((b, i) => ({ ...b, sort_order: i + 1 }));
 }
