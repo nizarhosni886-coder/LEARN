@@ -46,6 +46,21 @@ export function PlannerPage({ onNavigate }: { onNavigate: (p: string) => void })
           .eq('user_id', user.id)
           .order('scheduled_date', { ascending: true });
         setTasks(existingTasks as StudyTask[] ?? []);
+
+        const mastery = await fetchConceptMastery(user.id);
+        const synced = ((existingTasks as StudyTask[]) ?? []).map((task) => {
+          if (task.is_completed || !task.concept_id) return task;
+          const m = mastery.find((row) => row.concept_id === task.concept_id);
+          if (m && m.mastery_score >= 60) {
+            void supabase.from('study_tasks').update({
+              is_completed: true,
+              completed_at: new Date().toISOString(),
+            }).eq('id', task.id);
+            return { ...task, is_completed: true, completed_at: new Date().toISOString() };
+          }
+          return task;
+        });
+        setTasks(synced);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Failed to load planner');
       } finally {
@@ -116,9 +131,14 @@ export function PlannerPage({ onNavigate }: { onNavigate: (p: string) => void })
 
       const newTasks: StudyTask[] = [];
       const startDate = new Date();
+      const endDate = targetDate
+        ? new Date(targetDate)
+        : new Date(startDate.getTime() + 28 * 86400000);
+      const totalDays = Math.max(7, Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000));
+      const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
       let taskIdx = 0;
 
-      for (let week = 0; week < 4; week++) {
+      for (let week = 0; week < totalWeeks; week++) {
         for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
           const date = new Date(startDate);
           date.setDate(date.getDate() + week * 7 + dayIdx);

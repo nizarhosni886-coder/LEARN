@@ -26,6 +26,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [lastLesson, setLastLesson] = useState<Lesson | null>(null);
   const [lastLessonConcept, setLastLessonConcept] = useState<Concept | null>(null);
+  const [lastLessonBlock, setLastLessonBlock] = useState(0);
   const [lessonProgress, setLessonProgress] = useState<LessonProgress[]>([]);
   const [conceptNames, setConceptNames] = useState<Record<string, string>>({});
   const [conceptSubjects, setConceptSubjects] = useState<Record<string, string>>({});
@@ -73,9 +74,11 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
           .filter((p) => p.status === 'in_progress' || p.status === 'completed')
           .sort((a, b) => new Date(b.last_accessed_at ?? 0).getTime() - new Date(a.last_accessed_at ?? 0).getTime());
         if (inProgress.length > 0) {
-          const lesson = await fetchLessonById(inProgress[0].lesson_id);
+          const prog = inProgress[0];
+          const lesson = await fetchLessonById(prog.lesson_id);
           if (lesson) {
             setLastLesson(lesson);
+            setLastLessonBlock(prog.last_block_index ?? 0);
             setLastLessonConcept(maps.conceptNames[lesson.concept_id]
               ? { id: lesson.concept_id, name: maps.conceptNames[lesson.concept_id] } as Concept
               : null);
@@ -194,7 +197,7 @@ export function DashboardPage({ onNavigate }: { onNavigate: (p: string) => void 
           {lastLesson && (
             <div className="card p-5">
               <h2 className="font-semibold text-content mb-4">{t('dashboard.continueLearning')}</h2>
-              <button onClick={() => onNavigate(`/learn/lesson/${lastLesson.id}`)} className="w-full flex items-center gap-4 rounded-xl bg-surface-muted p-4 text-left hover:bg-surface-hover transition-colors">
+              <button onClick={() => onNavigate(`/learn/lesson/${lastLesson.id}?block=${lastLessonBlock}`)} className="w-full flex items-center gap-4 rounded-xl bg-surface-muted p-4 text-left hover:bg-surface-hover transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-500/15 flex items-center justify-center text-primary-600 dark:text-primary-400 flex-shrink-0">
                   <BookOpen className="w-6 h-6" />
                 </div>

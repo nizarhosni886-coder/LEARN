@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Shield, Users, BookOpen, FileText, BarChart3, Database, Upload, List, Layers, ClipboardCheck, Terminal } from 'lucide-react';
+import { Shield, Users, BookOpen, FileText, BarChart3, Database, Upload, List, Layers, ClipboardCheck, Terminal, FlaskConical } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { supabase } from '@/lib/supabase';
-import { importBuiltInCurriculum, importBuiltInExercises, importBuiltInBacExams, importTicPracticalLabExercises, stageLegacyImportFromJson } from '@/lib/import';
+import { importBuiltInCurriculum, importBuiltInExercises, importBuiltInBacExams, importTicPracticalLabExercises, importChimieLabExercises, stageLegacyImportFromJson } from '@/lib/import';
+import { TextbookUploadWizard } from '@/components/admin/TextbookUploadWizard';
 import { fetchSubjects, fetchChapters, fetchExerciseCollections, fetchImportItems } from '@/lib/data';
 import { AdminContentReview } from '@/components/admin/ContentReview';
 import type { Subject, Chapter } from '@/types';
@@ -41,6 +42,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const [exerciseImporting, setExerciseImporting] = useState(false);
   const [bacImporting, setBacImporting] = useState(false);
   const [labImporting, setLabImporting] = useState(false);
+  const [chimieImporting, setChimieImporting] = useState(false);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const [collections, setCollections] = useState<Awaited<ReturnType<typeof fetchExerciseCollections>>>([]);
 
@@ -182,6 +184,22 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       setError(e instanceof Error ? e.message : t('admin.importError'));
     } finally {
       setLabImporting(false);
+    }
+  };
+
+  const handleImportChimieExercises = async () => {
+    setChimieImporting(true);
+    setImportResult(null);
+    setError(null);
+    try {
+      const result = await importChimieLabExercises();
+      setImportResult(`${t('admin.chimieImportTitle')} : ${result.exercises} exercice(s) importé(s).`);
+      await loadOverview();
+      await loadContent();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('admin.importError'));
+    } finally {
+      setChimieImporting(false);
     }
   };
 
@@ -334,6 +352,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
 
       {tab === 'import' && (
         <div className="card p-5 space-y-4">
+          <TextbookUploadWizard onStaged={() => void refreshPendingCount()} />
           <div className="rounded-xl border border-primary-200 dark:border-primary-500/30 bg-primary-50/50 dark:bg-primary-500/5 p-4 space-y-3">
             <h3 className="font-semibold text-content">{t('admin.curriculumImportTitle')}</h3>
             <p className="text-sm text-content-muted">{t('admin.curriculumImportHelp')}</p>
@@ -372,6 +391,14 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
             <button onClick={handleImportLabExercises} disabled={labImporting} className="btn-secondary">
               <Terminal className="w-4 h-4" />
               {labImporting ? t('common.loading') : t('admin.labImportButton')}
+            </button>
+          </div>
+          <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/5 p-4 space-y-3">
+            <h3 className="font-semibold text-content">{t('admin.chimieImportTitle')}</h3>
+            <p className="text-sm text-content-muted">{t('admin.chimieImportHelp')}</p>
+            <button onClick={handleImportChimieExercises} disabled={chimieImporting} className="btn-secondary">
+              <FlaskConical className="w-4 h-4" />
+              {chimieImporting ? t('common.loading') : t('admin.chimieImportButton')}
             </button>
           </div>
           <p className="text-sm text-content-muted">{t('admin.importHelp')}</p>

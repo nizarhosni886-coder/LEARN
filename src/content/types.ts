@@ -47,6 +47,7 @@ export interface ConceptPedagogy {
   };
   sourceDocument?: string;
   sourcePages?: string;
+  verificationState?: 'manual' | 'structure_only' | 'ocr_unverified' | 'reviewed';
 }
 
 export interface ConceptDef {

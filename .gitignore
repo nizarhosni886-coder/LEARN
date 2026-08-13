@@ -27,3 +27,5 @@ content/curriculum-export.json
 .seed-tmp/
 supabase/seed_batches/
 supabase/seed_curriculum_generated.sql
+
+.vercel

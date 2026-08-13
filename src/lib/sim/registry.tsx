@@ -3,6 +3,10 @@ import type { SimConfig } from '@/lib/sim/types';
 import { RcLab, RlLab } from '@/lib/sim/labs/CircuitLabs';
 import { FreeOscillationLab, ProjectileLab } from '@/lib/sim/labs/MechanicsLab';
 import { FilterLab, ForcedOscillationLab, ModulationLab, WaveLab } from '@/lib/sim/labs/SignalLabs';
+import {
+  TitrationCurveLab, ConcentrationDilutionLab, ElectrolysisCellLab,
+  AlcoholTestsLab, OxidationPathwayLab,
+} from '@/lib/sim/labs/ChemistryLabs';
 
 const SIM_REGISTRY: Record<string, ComponentType<{ config: SimConfig }>> = {
   projectile: ProjectileLab,
@@ -13,6 +17,11 @@ const SIM_REGISTRY: Record<string, ComponentType<{ config: SimConfig }>> = {
   filter_response: FilterLab,
   wave_propagation: WaveLab,
   modulation: ModulationLab,
+  titration_curve: TitrationCurveLab,
+  concentration_dilution: ConcentrationDilutionLab,
+  electrolysis_cell: ElectrolysisCellLab,
+  alcohol_tests: AlcoholTestsLab,
+  oxidation_pathway: OxidationPathwayLab,
 };
 
 export function InteractiveSimulation({ config }: { config: SimConfig }) {

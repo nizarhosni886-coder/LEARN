@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { invalidateConceptTreeCache } from '@/lib/conceptTree';
 import type { ExternalIngestPayload, ExternalSourceMeta } from '@/lib/import/external-schema';
 import { validateExternalIngestPayload } from '@/lib/import/external-schema';
-import type { ImportCollection, ImportExercisePayload } from '@/lib/import/schema';
+import type { ImportCollection, ImportExercisePayload, ImportPayload } from '@/lib/import/schema';
 import { suggestConceptTags, pickBestChapterSlug, pickBestConceptSlug } from '@/lib/import/tagging';
 
 export interface StagedImportResult {
@@ -155,6 +155,61 @@ export async function stageExternalImport(
   return { jobId: job.id, itemCount: items.length, sourceId };
 }
 
+export async function stageCurriculumDraftImport(
+  payload: ImportPayload,
+  source: ExternalSourceMeta,
+  createdBy?: string,
+): Promise<StagedImportResult> {
+  const { validateImportPayload } = await import('@/lib/import/schema');
+  validateImportPayload(payload);
+  if (!payload.subjects?.length) throw new Error('Aucune matière dans le brouillon curriculum');
+
+  const sourceId = await upsertSource({
+    ...source,
+    type: source.type ?? 'textbook',
+    extraction_status: source.extraction_status ?? 'extracted',
+    verification_state: source.verification_state ?? 'unverified',
+  });
+
+  const chapterSlugs = payload.subjects.flatMap((s) => (s.chapters ?? []).map((c) => c.slug));
+  const subjectSlug = payload.subjects[0]?.slug ?? null;
+
+  const { data: job, error: jobErr } = await supabase
+    .from('content_import_jobs')
+    .insert({
+      source_id: sourceId,
+      title: source.name,
+      job_type: 'curriculum',
+      status: 'pending_review',
+      payload: payload as unknown as Record<string, unknown>,
+      created_by: createdBy ?? null,
+    })
+    .select('id')
+    .single();
+  if (jobErr) throw jobErr;
+
+  const { error: itemsErr } = await supabase.from('content_import_items').insert({
+    job_id: job.id,
+    item_type: 'curriculum_draft',
+    status: 'unreviewed',
+    title: payload.subjects[0]?.name ?? 'Curriculum proposé',
+    subject_slug: subjectSlug,
+    chapter_slugs: chapterSlugs,
+    concept_slugs: [],
+    payload: payload as unknown as Record<string, unknown>,
+    suggested_tags: [],
+    sort_order: 0,
+  });
+  if (itemsErr) throw itemsErr;
+
+  await supabase
+    .from('content_import_jobs')
+    .update({ item_count: 1, updated_at: new Date().toISOString() })
+    .eq('id', job.id);
+
+  return { jobId: job.id, itemCount: 1, sourceId };
+}
+
 export async function publishImportItem(itemId: string): Promise<{ publishedId: string; table: string }> {
   const { data: item, error } = await supabase
     .from('content_import_items')
@@ -203,6 +258,19 @@ export async function publishImportItem(itemId: string): Promise<{ publishedId: 
   } else if (item.item_type === 'exam') {
     publishedTable = 'exam_sets';
     throw new Error('Publication d\'examens via révision : utilisez l\'import BAC intégré pour l\'instant');
+  } else if (item.item_type === 'curriculum_draft') {
+    publishedTable = 'subjects';
+    const draft = item.payload as ImportPayload;
+    if (!draft.subjects?.length) throw new Error('Brouillon curriculum vide');
+    const { importContent } = await import('@/lib/import');
+    const result = await importContent(draft);
+    const { data: sub } = await supabase
+      .from('subjects')
+      .select('id')
+      .eq('slug', draft.subjects[0]?.slug ?? '')
+      .maybeSingle();
+    publishedId = sub?.id ?? null;
+    if (!publishedId) throw new Error(`Curriculum publié (${result.subjects} matière(s)) mais ID introuvable`);
   }
 
   await supabase

@@ -1,0 +1,73 @@
+{
+  "sourceDocument": {
+    "id": "manual-chimie-4si-cnp",
+    "title": "Chimie — 4ème année SI",
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 0,
+    "fileName": "chimie.pdf",
+    "subjectSlug": "chimie"
+  },
+  "chapters": [
+    {
+      "slug": "quantite-matiere-reaction",
+      "name": "Quantité de matière — réaction chimique",
+      "sourceDocument": "Manuel officiel — Chimie 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 7,
+      "manualPageEnd": 44,
+      "pdfPageStart": 7,
+      "pdfPageEnd": 44,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "quantite-matiere-mesure",
+      "name": "Quantité de matière — mesure physique",
+      "sourceDocument": "Manuel officiel — Chimie 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 45,
+      "manualPageEnd": 94,
+      "pdfPageStart": 45,
+      "pdfPageEnd": 94,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "electrolyse",
+      "name": "Électrolyse",
+      "sourceDocument": "Manuel officiel — Chimie 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 95,
+      "manualPageEnd": 129,
+      "pdfPageStart": 95,
+      "pdfPageEnd": 129,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "alcools",
+      "name": "Alcools aliphatiques saturés",
+      "sourceDocument": "Manuel officiel — Chimie 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 130,
+      "manualPageEnd": 164,
+      "pdfPageStart": 130,
+      "pdfPageEnd": 164,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "oxydation-alcools",
+      "name": "Oxydation ménagée des alcools",
+      "sourceDocument": "Manuel officiel — Chimie 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 165,
+      "manualPageEnd": null,
+      "pdfPageStart": 165,
+      "pdfPageEnd": 0,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T17:32:41.911Z"
+}

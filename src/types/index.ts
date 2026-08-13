@@ -48,7 +48,18 @@ export interface Profile {
 }
 
 export type SubjectFamily = 'stem' | 'tic' | 'language';
-export type PedagogicalMode = 'concept_viz' | 'concept_lab' | 'tic_theory' | 'tic_practical' | 'language';
+export type PedagogicalMode =
+  | 'concept_viz'
+  | 'concept_lab'
+  | 'algo_theory'
+  | 'programming'
+  | 'web_lab'
+  | 'database'
+  | 'systems_theory'
+  | 'chemistry'
+  | 'language'
+  | 'tic_theory'
+  | 'tic_practical';
 
 export interface Subject {
   id: string;
@@ -197,7 +208,25 @@ export type BlockType =
   | 'checkpoint'
   | 'common_mistakes'
   | 'recognition_guide'
-  | 'source_reference';
+  | 'source_reference'
+  | 'chemical_equation'
+  | 'reaction_diagram'
+  | 'molar_calculation'
+  | 'concentration_calculation'
+  | 'experimental_data'
+  | 'diagram'
+  | 'definition'
+  | 'algorithm_trace'
+  | 'pseudo_code'
+  | 'lab_instructions'
+  | 'code_starter'
+  | 'test_spec'
+  | 'vocabulary'
+  | 'grammar_rule'
+  | 'reading_passage'
+  | 'writing_prompt'
+  | 'model_answer'
+  | 'correction_rubric';
 
 export interface LessonBlock {
   id: string;
@@ -274,6 +303,7 @@ export interface Mistake {
   exercise_id: string;
   concept_id: string | null;
   skill_id: string | null;
+  subject_id: string | null;
   category: string;
   description: string | null;
   user_answer: unknown;
@@ -288,6 +318,7 @@ export interface ReviewItem {
   id: string;
   user_id: string;
   concept_id: string;
+  subject_id: string | null;
   last_reviewed_at: string | null;
   next_review_at: string;
   review_count: number;
@@ -299,6 +330,7 @@ export interface PracticeSession {
   id: string;
   user_id: string;
   mode: string;
+  subject_id: string | null;
   config: Record<string, unknown>;
   concept_ids: string[];
   total_questions: number;
@@ -313,6 +345,7 @@ export interface ExerciseAttempt {
   user_id: string;
   exercise_id: string;
   concept_id: string | null;
+  subject_id: string | null;
   is_correct: boolean;
   answer: unknown;
   hints_used: number;
@@ -426,7 +459,7 @@ export interface ContentImportJob {
 export interface ContentImportItem {
   id: string;
   job_id: string;
-  item_type: 'exercise' | 'exam' | 'collection' | 'lesson';
+  item_type: 'exercise' | 'exam' | 'collection' | 'lesson' | 'curriculum_draft';
   status: 'unreviewed' | 'reviewed' | 'approved' | 'rejected' | 'archived';
   title: string | null;
   subject_slug: string | null;

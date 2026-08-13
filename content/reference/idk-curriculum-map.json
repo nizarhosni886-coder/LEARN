@@ -1,0 +1,61 @@
+{
+  "sourceDocument": {
+    "id": "teacher-idk-web",
+    "title": "STI/TIC Web — Mr Slim REGAIEG",
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 0,
+    "fileName": "idk.pdf",
+    "subjectSlug": "informatique-web"
+  },
+  "chapters": [
+    {
+      "slug": "html5-css",
+      "name": "HTML5 et CSS",
+      "sourceDocument": "Cours professeur — STI/TIC Web (Mr Slim REGAIEG, idk.pdf)",
+      "manualPageStart": 2,
+      "manualPageEnd": 27,
+      "pdfPageStart": 2,
+      "pdfPageEnd": 27,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "css3-animations",
+      "name": "CSS3 — animations",
+      "sourceDocument": "Cours professeur — STI/TIC Web (Mr Slim REGAIEG, idk.pdf)",
+      "manualPageStart": 28,
+      "manualPageEnd": 35,
+      "pdfPageStart": 28,
+      "pdfPageEnd": 35,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "javascript",
+      "name": "JavaScript",
+      "sourceDocument": "Cours professeur — STI/TIC Web (Mr Slim REGAIEG, idk.pdf)",
+      "manualPageStart": 36,
+      "manualPageEnd": 136,
+      "pdfPageStart": 36,
+      "pdfPageEnd": 136,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "php",
+      "name": "PHP",
+      "sourceDocument": "Cours professeur — STI/TIC Web (Mr Slim REGAIEG, idk.pdf)",
+      "manualPageStart": 137,
+      "manualPageEnd": null,
+      "pdfPageStart": 137,
+      "pdfPageEnd": 0,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T17:32:41.913Z"
+}

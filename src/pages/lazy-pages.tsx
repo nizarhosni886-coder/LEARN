@@ -16,6 +16,7 @@ export const PlannerPage = lazy(() => import('@/pages/Planner').then((m) => ({ d
 export const TutorPage = lazy(() => import('@/pages/Tutor').then((m) => ({ default: m.TutorPage })));
 export const SettingsPage = lazy(() => import('@/pages/Settings').then((m) => ({ default: m.SettingsPage })));
 export const LabPage = lazy(() => import('@/pages/Lab').then((m) => ({ default: m.LabPage })));
+export const ChemLabPage = lazy(() => import('@/pages/ChemLab').then((m) => ({ default: m.ChemLabPage })));
 export const AdminPage = lazy(() => import('@/pages/Admin').then((m) => ({ default: m.AdminPage })));
 
 export function PageSuspense({ children }: { children: ReactNode }) {

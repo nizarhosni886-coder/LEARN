@@ -1,13 +1,10 @@
 {
   "sourceDocument": {
     "id": "manual-physics-4si-cnp",
-    "title": "Physique — 4ème année SI",
-    "authors": [
-      "Abdelhamid BAATOUT"
-    ],
-    "publisher": "Centre National Pédagogique — Tunisie",
-    "totalPdfPages": 399,
-    "fileName": "physicsbook.pdf"
+    "title": "Physique — 4ème SI",
+    "fileName": "physicsbook.pdf",
+    "subjectSlug": "physique",
+    "totalPdfPages": 399
   },
   "chapters": [
     {
@@ -25,12 +22,8 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "onde",
-        "impédance"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -61,13 +54,8 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "onde",
-        "CAN|CNA"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -81,12 +69,8 @@
       "pdfPageEnd": 110,
       "sections": [],
       "keyTerms": [
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "onde",
-        "CAN|CNA"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -100,12 +84,8 @@
       "pdfPageEnd": 130,
       "sections": [],
       "keyTerms": [
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "onde",
-        "résonance"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -148,16 +128,9 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "filtre",
         "onde",
-        "CAN|CNA",
-        "impédance",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     },
@@ -180,15 +153,9 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "filtre",
         "onde",
-        "impédance",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     },
@@ -202,15 +169,9 @@
       "pdfPageEnd": 220,
       "sections": [],
       "keyTerms": [
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "filtre",
         "onde",
-        "modulation",
-        "CAN|CNA",
-        "impédance",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     },
@@ -245,11 +206,8 @@
         }
       ],
       "keyTerms": [
-        "Manipulation",
         "condensateur",
-        "oscillation",
-        "onde",
-        "CAN|CNA"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -284,10 +242,7 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
-        "onde",
-        "CAN|CNA"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -301,10 +256,7 @@
       "pdfPageEnd": 308,
       "sections": [],
       "keyTerms": [
-        "Manipulation",
-        "oscillation",
-        "onde",
-        "CAN|CNA"
+        "onde"
       ],
       "extractionNotes": []
     },
@@ -318,14 +270,8 @@
       "pdfPageEnd": 348,
       "sections": [],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
-        "bobine",
-        "filtre",
         "onde",
-        "modulation",
-        "CAN|CNA",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     },
@@ -339,15 +285,9 @@
       "pdfPageEnd": 365,
       "sections": [],
       "keyTerms": [
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "filtre",
         "onde",
-        "modulation",
-        "CAN|CNA",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     },
@@ -374,19 +314,12 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Manipulation",
         "condensateur",
-        "bobine",
-        "oscillation",
-        "filtre",
         "onde",
-        "modulation",
-        "CAN|CNA",
-        "résonance"
+        "filtre"
       ],
       "extractionNotes": []
     }
   ],
-  "generatedAt": "2026-08-13T11:06:15.903Z"
+  "generatedAt": "2026-08-13T17:32:41.910Z"
 }

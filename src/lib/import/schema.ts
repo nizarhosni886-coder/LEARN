@@ -124,6 +124,7 @@ export interface ImportSubject {
   supported_exercise_types?: string[];
   supported_block_types?: string[];
   practical_environment?: string | null;
+  metadata?: Record<string, unknown>;
   chapters?: ImportChapter[];
 }
 

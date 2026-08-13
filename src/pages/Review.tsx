@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Clock, ArrowRight, Calendar } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { fetchReviewItems, fetchConceptById } from '@/lib/data';
 import { isDueForReview } from '@/lib/review';
 import type { ReviewItem, Concept } from '@/types';
@@ -8,6 +9,7 @@ import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/u
 
 export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<ReviewItem[]>([]);
@@ -28,14 +30,14 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
         }
         setConcepts(map);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load review items');
+        setError(e instanceof Error ? e.message : t('common.somethingWrong'));
       } finally {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [user, t]);
 
-  if (loading) return <LoadingState label="Loading review schedule..." />;
+  if (loading) return <LoadingState label={t('review.loading')} />;
   if (error) return <ErrorState message={error} />;
 
   const due = items.filter((i) => isDueForReview(i.next_review_at));
@@ -44,12 +46,12 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Review"
-        subtitle="Spaced repetition keeps your knowledge fresh."
+        title={t('review.title')}
+        subtitle={t('review.subtitle')}
         action={
           due.length > 0 ? (
-            <button onClick={() => onNavigate('/practice?mode=review')} className="btn-primary">
-              <RefreshCw className="w-4 h-4" /> Review {due.length} due
+            <button onClick={() => onNavigate('/practice/session?mode=review')} className="btn-primary">
+              <RefreshCw className="w-4 h-4" /> {t('review.reviewDue', { n: String(due.length) })}
             </button>
           ) : undefined
         }
@@ -58,15 +60,15 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
       {items.length === 0 ? (
         <EmptyState
           icon={<Calendar className="w-6 h-6" />}
-          title="No review items yet"
-          description="Practice exercises to build your review schedule. Concepts will be automatically scheduled for review based on your performance."
+          title={t('review.noItems')}
+          description={t('review.noItemsDesc')}
         />
       ) : (
         <div className="space-y-6">
           {due.length > 0 && (
             <div>
               <h2 className="font-semibold text-content mb-3 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-error-500" /> Due now ({due.length})
+                <span className="w-2 h-2 rounded-full bg-error-500" /> {t('review.dueNow')} ({due.length})
               </h2>
               <div className="space-y-2">
                 {due.map((item) => {
@@ -74,15 +76,15 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
                   return (
                     <div key={item.id} className="card p-4 flex items-center gap-3">
                       <div className="flex-1">
-                        <p className="font-medium text-content text-sm">{concept?.name ?? 'Unknown concept'}</p>
+                        <p className="font-medium text-content text-sm">{concept?.name ?? t('review.unknownConcept')}</p>
                         <div className="flex items-center gap-3 mt-1 text-xs text-content-subtle">
-                          <span>Mastery: {item.mastery}%</span>
-                          <span>Reviews: {item.review_count}</span>
-                          <span>Confidence: {item.confidence}/5</span>
+                          <span>{t('review.mastery')}: {item.mastery}%</span>
+                          <span>{t('review.reviews')}: {item.review_count}</span>
+                          <span>{t('review.confidence')}: {item.confidence}/5</span>
                         </div>
                       </div>
-                      <button onClick={() => onNavigate(`/practice?mode=focus&concept=${item.concept_id}`)} className="btn-secondary text-sm">
-                        Review <ArrowRight className="w-3.5 h-3.5" />
+                      <button onClick={() => onNavigate(`/practice/session?mode=review&concept=${item.concept_id}`)} className="btn-secondary text-sm">
+                        {t('review.reviewItem')} <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   );
@@ -94,7 +96,7 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
           {upcoming.length > 0 && (
             <div>
               <h2 className="font-semibold text-content mb-3 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-secondary-500" /> Upcoming ({upcoming.length})
+                <span className="w-2 h-2 rounded-full bg-secondary-500" /> {t('review.upcoming')} ({upcoming.length})
               </h2>
               <div className="space-y-2">
                 {upcoming.slice(0, 10).map((item) => {
@@ -103,10 +105,10 @@ export function ReviewPage({ onNavigate }: { onNavigate: (p: string) => void }) 
                   return (
                     <div key={item.id} className="card p-4 flex items-center gap-3 opacity-75">
                       <div className="flex-1">
-                        <p className="font-medium text-content text-sm">{concept?.name ?? 'Unknown concept'}</p>
+                        <p className="font-medium text-content text-sm">{concept?.name ?? t('review.unknownConcept')}</p>
                         <div className="flex items-center gap-3 mt-1 text-xs text-content-subtle">
                           <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {dueDate.toLocaleDateString()}</span>
-                          <span>Mastery: {item.mastery}%</span>
+                          <span>{t('review.mastery')}: {item.mastery}%</span>
                         </div>
                       </div>
                     </div>

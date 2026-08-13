@@ -86,12 +86,16 @@ export function updateMasteryFromAttempt(
   // For simplicity, use overall accuracy as a proxy when attempts are low
   const recentAccuracy = correct / attempts;
 
+  const daysSinceLastPractice = current?.last_attempted_at
+    ? Math.max(0, Math.floor((Date.now() - new Date(current.last_attempted_at).getTime()) / 86400000))
+    : 0;
+
   const masteryScore = computeMastery({
     attempts,
     correct,
     hintsUsed,
     avgDifficulty: attempt.difficulty,
-    daysSinceLastPractice: 0, // just practiced
+    daysSinceLastPractice,
     recentAccuracy,
   });
 

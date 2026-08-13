@@ -5,10 +5,11 @@ import {
   fetchAllExercises, fetchConceptMastery, fetchMistakes, fetchDueReviewItems, fetchConceptById,
   createPracticeSession, updatePracticeSession, fetchExerciseCollections, fetchCollectionExercises,
   fetchSubjects, upsertCollectionProgress, fetchCollectionById, fetchExerciseById, fetchBacExerciseContext,
-  fetchMistakeById, fetchLabExercises,
+  fetchMistakeById, fetchLabExercises, fetchPrerequisiteConcepts, fetchConceptPrerequisites,
 } from '@/lib/data';
 import { buildRecoveryPlan } from '@/lib/diagnostics';
 import { selectAdaptiveExercises, PRACTICE_MODES, type PracticeMode } from '@/lib/adaptive';
+import { redirectToWeakestPrerequisite } from '@/lib/prerequisiteGraph';
 import type { Exercise, ConceptMastery, Mistake, ReviewItem, Concept, ExerciseCollection, Subject } from '@/types';
 import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/ui/Feedback';
 import { ExerciseRunner } from '@/components/ExerciseRunner';
@@ -17,7 +18,7 @@ import { collectionSourceLabel } from '@/lib/exercise-types';
 import { DifficultyDots } from '@/components/ui/Mastery';
 
 const iconMap: Record<string, typeof Zap> = { Zap, Target, AlertTriangle, Shuffle, Flame, RefreshCw, Layers, RotateCcw };
-export function PracticePage({ onNavigate, mode: queryMode }: { onNavigate: (p: string) => void; mode?: string }) {
+export function PracticePage({ onNavigate, mode: queryMode, conceptId: queryConcept }: { onNavigate: (p: string) => void; mode?: string; conceptId?: string }) {
   const { user } = useAuth();
   const { t } = useI18n();
   const [loading, setLoading] = useState(true);
@@ -65,7 +66,17 @@ export function PracticePage({ onNavigate, mode: queryMode }: { onNavigate: (p: 
     })();
   }, [user]);
 
-  if (loading) return <LoadingState label="Loading practice options..." />;
+  useEffect(() => {
+    if (loading || !queryMode) return;
+    const modes: PracticeMode[] = ['quick', 'focus', 'weakness', 'mixed', 'challenge', 'review'];
+    if (modes.includes(queryMode as PracticeMode)) {
+      const params = new URLSearchParams({ mode: queryMode });
+      if (queryConcept) params.set('concept', queryConcept);
+      onNavigate(`/practice/session?${params.toString()}`);
+    }
+  }, [loading, queryMode, queryConcept, onNavigate]);
+
+  if (loading) return <LoadingState label={t('common.loading')} />;
   if (error) return <ErrorState message={error} />;
 
   const startSession = (mode: PracticeMode, conceptId?: string) => {
@@ -245,6 +256,13 @@ export function PracticeSessionPage({
         const allEx = await fetchAllExercises(200);
         const mast = await fetchConceptMastery(user.id);
         const mists = await fetchMistakes(user.id);
+        const prereqEdges = await fetchConceptPrerequisites();
+        const prerequisiteMap = new Map<string, string[]>();
+        for (const edge of prereqEdges) {
+          const list = prerequisiteMap.get(edge.concept_id) ?? [];
+          list.push(edge.prerequisite_concept_id);
+          prerequisiteMap.set(edge.concept_id, list);
+        }
 
         let selected: Exercise[] = [];
         let selReasons: Record<string, string> = {};
@@ -333,19 +351,38 @@ export function PracticeSessionPage({
           selReasons = { [ex.id]: t('lab.sessionReason') };
           setCollectionTitle(t('lab.title'));
         } else if (mode === 'lab') {
-          selected = await fetchLabExercises();
+          selected = await fetchLabExercises(conceptId);
           selReasons = Object.fromEntries(selected.map((e) => [e.id, t('lab.sessionReason')]));
           setCollectionTitle(t('lab.title'));
         } else if (mode === 'focus' && conceptId) {
-          selected = allEx.filter((e) => e.concept_id === conceptId);
-          selReasons = Object.fromEntries(selected.map((e) => [e.id, 'Session ciblée sur ce concept.']));
+          const prereqs = await fetchPrerequisiteConcepts(conceptId);
+          const practiceConceptId = redirectToWeakestPrerequisite(
+            conceptId,
+            prereqs.map((p) => p.id),
+            mast,
+          );
+          selected = allEx.filter((e) => e.concept_id === practiceConceptId);
+          if (practiceConceptId !== conceptId) {
+            selReasons = Object.fromEntries(selected.map((e) => [e.id, t('diagnostics.prerequisiteFirst')]));
+          } else {
+            selReasons = Object.fromEntries(selected.map((e) => [e.id, t('practice.focusReason')]));
+          }
         } else if (mode === 'review') {
           const reviews = await fetchDueReviewItems(user.id);
-          const reviewConcepts = reviews.map((r) => r.concept_id);
-          selected = allEx.filter((e) => e.concept_id && reviewConcepts.includes(e.concept_id));
-          selReasons = Object.fromEntries(selected.map((e) => [e.id, 'Scheduled for review.']));
+          const reviewConcepts = conceptId
+            ? [conceptId]
+            : reviews.map((r) => r.concept_id);
+          selected = allEx
+            .filter((e) => e.concept_id && reviewConcepts.includes(e.concept_id))
+            .slice(0, PRACTICE_MODES.review.questionCount);
+          selReasons = Object.fromEntries(selected.map((e) => [e.id, t('review.sessionReason')]));
         } else {
-          const selection = selectAdaptiveExercises(allEx, { mastery: mast, mistakes: mists, recentExerciseIds: [] }, PRACTICE_MODES[mode as PracticeMode]?.questionCount ?? 7, mode as PracticeMode);
+          const selection = selectAdaptiveExercises(
+            allEx,
+            { mastery: mast, mistakes: mists, recentExerciseIds: [], prerequisiteMap },
+            PRACTICE_MODES[mode as PracticeMode]?.questionCount ?? 7,
+            mode as PracticeMode,
+          );
           selected = selection.exercises;
           selReasons = selection.reasons;
         }
@@ -374,7 +411,7 @@ export function PracticeSessionPage({
       }
     })();
   }, [user, mode, conceptId, collectionId, exerciseId, mistakeId, t]);
-  if (loading) return <LoadingState label="Preparing your practice session..." />;
+  if (loading) return <LoadingState label={t('practice.preparingSession')} />;
   if (error) return <ErrorState message={error} onRetry={() => onNavigate('/practice')} />;
   if (exercises.length === 0) return <EmptyState title="No exercises" description="No exercises available for this session." />;
 

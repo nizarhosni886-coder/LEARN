@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { ChevronRight, BookOpen, Clock, CheckCircle2, Circle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -15,7 +15,7 @@ import { ChapterPrerequisiteHint, ConceptPrerequisiteList } from '@/components/u
 import { BacQuestionsPanel } from '@/components/ui/BacQuestions';
 import { SubjectLocaleBadges } from '@/components/ui/ContentLocaleBadge';
 import { useI18n } from '@/context/I18nContext';
-import { groupSubjectsByFamily, getSubjectMeta, getSubjectFamily } from '@/lib/subject-behavior';
+import { groupSubjectsByFamily, getSubjectMeta, getSubjectFamily, sortInformatiqueTracks } from '@/lib/subject-behavior';
 import type { SubjectFamily } from '@/lib/subject-registry';
 
 export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) => void; subjectId?: string }) {
@@ -135,7 +135,9 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
 
       <div className="space-y-4 mb-6">
         {familyOrder.map((family) => {
-          const items = groupedSubjects[family];
+          const items = family === 'tic'
+            ? sortInformatiqueTracks(groupedSubjects[family])
+            : groupedSubjects[family];
           if (items.length === 0) return null;
           return (
             <div key={family}>
@@ -154,7 +156,7 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
                     }`}
                     style={selectedSubject === sub.id && sub.color ? { backgroundColor: sub.color } : undefined}
                   >
-                    {sub.name}
+                    {sub.name.replace(/^Informatique — /, '')}
                   </button>
                 ))}
               </div>
@@ -171,11 +173,21 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
 
       {selectedMeta && selectedMeta.family !== 'stem' && (
         <div className="rounded-xl border border-border bg-surface-muted/40 px-4 py-3 mb-4 text-sm text-content-muted">
-          {selectedMeta.family === 'tic' && selectedMeta.pedagogicalMode === 'tic_practical'
-            ? t('learn.ticPracticalNote')
-            : selectedMeta.family === 'tic'
-              ? t('learn.ticTheoryNote')
-              : t('learn.languageNote')}
+          {selectedMeta.pedagogicalMode === 'programming'
+            ? t('learn.informatiqueProgrammingNote')
+            : selectedMeta.pedagogicalMode === 'web_lab'
+              ? t('learn.informatiqueWebNote')
+              : selectedMeta.pedagogicalMode === 'database'
+                ? t('learn.informatiqueBddNote')
+                : selectedMeta.pedagogicalMode === 'algo_theory'
+                  ? t('learn.informatiqueAlgoNote')
+                  : selectedMeta.pedagogicalMode === 'systems_theory'
+                    ? t('learn.informatiqueSystemesNote')
+                    : selectedMeta.pedagogicalMode === 'chemistry'
+                      ? t('learn.chemistryNote')
+                      : selectedMeta.family === 'language'
+                        ? t('learn.languageNote')
+                        : t('learn.informatiqueAlgoNote')}
           <span className="ml-2 text-xs text-content-subtle">
             · {t('subjects.contentLocale')}: {selectedMeta.contentLocale.toUpperCase()}
           </span>
@@ -273,7 +285,15 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
   );
 }
 
-export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavigate: (p: string) => void }) {
+export function LessonPage({
+  lessonId,
+  onNavigate,
+  initialBlockIndex: urlBlockIndex,
+}: {
+  lessonId: string;
+  onNavigate: (p: string) => void;
+  initialBlockIndex?: number;
+}) {
   const { user } = useAuth();
   const { t } = useI18n();
   const [loading, setLoading] = useState(true);
@@ -285,6 +305,28 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
   const [mastery, setMastery] = useState<Awaited<ReturnType<typeof fetchConceptMastery>>>([]);
   const [bacExercises, setBacExercises] = useState<Exercise[]>([]);
   const [bacExamMeta, setBacExamMeta] = useState<{ examId: string; title: string } | null>(null);
+  const [initialBlockIndex, setInitialBlockIndex] = useState(0);
+  const [checkpointDone, setCheckpointDone] = useState<Set<string>>(new Set());
+
+  const checkpointIds = useMemo(
+    () => blocks.filter((b) => b.block_type === 'checkpoint').map((b) => b.id),
+    [blocks],
+  );
+  const allCheckpointsAttempted = checkpointIds.length === 0 || checkpointIds.every((id) => checkpointDone.has(id));
+
+  const handleBlockViewed = useCallback((index: number) => {
+    if (!user || blocks.length === 0) return;
+    const pct = Math.round(((index + 1) / blocks.length) * 100);
+    void upsertLessonProgress(user.id, lessonId, {
+      status: 'in_progress',
+      completion_pct: pct,
+      last_block_index: index,
+    });
+  }, [user, lessonId, blocks.length]);
+
+  const handleCheckpointAnswered = useCallback((blockId: string) => {
+    setCheckpointDone((prev) => new Set(prev).add(blockId));
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -299,12 +341,27 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
         setBlocks(bls);
         const con = await fetchConceptById(les.concept_id);
         setConcept(con);
-        const [prereqs, mast] = await Promise.all([
+        const [prereqs, mast, prog] = await Promise.all([
           fetchPrerequisiteConcepts(les.concept_id),
           user ? fetchConceptMastery(user.id) : Promise.resolve([]),
+          user ? fetchLessonProgress(user.id) : Promise.resolve([]),
         ]);
         setPrerequisites(prereqs);
         setMastery(mast);
+
+        const saved = prog.find((p) => p.lesson_id === lessonId);
+        const resumeIndex = urlBlockIndex ?? saved?.last_block_index ?? 0;
+        if (resumeIndex > 0) {
+          setInitialBlockIndex(resumeIndex);
+        }
+
+        if (user && !saved) {
+          await upsertLessonProgress(user.id, lessonId, {
+            status: 'in_progress',
+            completion_pct: 0,
+            last_block_index: 0,
+          });
+        }
 
         if (con) {
           const bac = await fetchBacExercisesForConcept(con.id);
@@ -315,21 +372,13 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
           }
         }
 
-        // Update progress
-        if (user) {
-          await upsertLessonProgress(user.id, lessonId, {
-            status: 'in_progress',
-            completion_pct: 0,
-            last_block_index: 0,
-          });
-        }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Failed to load lesson');
       } finally {
         setLoading(false);
       }
     })();
-  }, [lessonId, user]);
+  }, [lessonId, user, urlBlockIndex]);
 
   const handleComplete = async () => {
     if (!user) return;
@@ -337,14 +386,14 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
     onNavigate('/learn');
   };
 
-  if (loading) return <LoadingState label="Loading lesson..." />;
+  if (loading) return <LoadingState label={t('common.loading')} />;
   if (error) return <ErrorState message={error} onRetry={() => onNavigate('/learn')} />;
-  if (!lesson) return <ErrorState message="Lesson not found." onRetry={() => onNavigate('/learn')} />;
+  if (!lesson) return <ErrorState message={t('learn.lessonNotFound')} onRetry={() => onNavigate('/learn')} />;
 
   return (
     <div className="max-w-3xl mx-auto animate-fade-in">
       <button onClick={() => onNavigate('/learn')} className="btn-ghost mb-4 text-sm">
-        <ChevronRight className="w-4 h-4 rotate-180" /> Back to courses
+        <ChevronRight className="w-4 h-4 rotate-180" /> {t('learn.backToCourses')}
       </button>
 
       <div className="mb-6">
@@ -363,13 +412,34 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
         onStartFullExam={(id) => onNavigate(`/exams/${id}/study`)}
       />
 
-      <LessonRenderer blocks={blocks} conceptId={lesson.concept_id} />
+      <LessonRenderer
+        blocks={blocks}
+        conceptId={lesson.concept_id}
+        conceptSlug={concept?.slug}
+        initialBlockIndex={initialBlockIndex}
+        onBlockViewed={handleBlockViewed}
+        onCheckpointAnswered={handleCheckpointAnswered}
+        onNavigate={onNavigate}
+      />
 
-      <div className="mt-8 flex gap-3">
-        <button onClick={handleComplete} className="btn-primary">
-          <CheckCircle2 className="w-4 h-4" /> Mark as complete
+      {!allCheckpointsAttempted && checkpointIds.length > 0 && (
+        <p className="text-sm text-warning-600 mt-4">
+          {t('learn.checkpointsRequired', { n: String(checkpointIds.length - checkpointDone.size) })}
+        </p>
+      )}
+
+      <div className="mt-8 flex gap-3 flex-wrap">
+        <button
+          onClick={handleComplete}
+          disabled={!allCheckpointsAttempted}
+          className="btn-primary disabled:opacity-50"
+        >
+          <CheckCircle2 className="w-4 h-4" /> {t('learn.markComplete')}
         </button>
-        <button onClick={() => onNavigate('/practice')} className="btn-secondary">
+        <button
+          onClick={() => onNavigate(`/practice/session?mode=focus&concept=${lesson.concept_id}`)}
+          className="btn-secondary"
+        >
           {t('learn.practiceExercises')}
         </button>
       </div>

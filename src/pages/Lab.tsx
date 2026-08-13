@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Terminal, Globe, Code2, ArrowRight } from 'lucide-react';
+import { Terminal, Globe, Code2, ArrowRight, LayoutTemplate } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { fetchLabExercises } from '@/lib/data';
@@ -9,23 +9,23 @@ import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/u
 import { DifficultyDots } from '@/components/ui/Mastery';
 import { MathText } from '@/components/MathText';
 
-const ENV_ICONS = { python: Terminal, web: Globe, php: Code2 };
+const ENV_ICONS = { python: Terminal, web: Globe, php: Code2, qt: LayoutTemplate };
 
-export function LabPage({ onNavigate }: { onNavigate: (p: string) => void }) {
+export function LabPage({ onNavigate, conceptId }: { onNavigate: (p: string) => void; conceptId?: string }) {
   const { user } = useAuth();
   const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [filter, setFilter] = useState<'all' | 'python' | 'web' | 'php'>('all');
+  const [filter, setFilter] = useState<'all' | 'python' | 'web' | 'php' | 'qt'>('all');
 
   useEffect(() => {
     if (!user) return;
-    fetchLabExercises()
+    fetchLabExercises(conceptId)
       .then(setExercises)
       .catch((e) => setError(e instanceof Error ? e.message : 'Erreur'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [user, conceptId]);
 
   if (loading) return <LoadingState label={t('common.loading')} />;
   if (error) return <ErrorState message={error} />;
@@ -47,12 +47,21 @@ export function LabPage({ onNavigate }: { onNavigate: (p: string) => void }) {
     <div className="animate-fade-in">
       <PageHeader title={t('lab.title')} subtitle={t('lab.subtitle')} />
 
+      {conceptId && (
+        <div className="rounded-xl border border-primary-200 dark:border-primary-500/20 bg-primary-50/50 dark:bg-primary-500/10 px-4 py-3 mb-4 text-sm text-content-muted">
+          {t('practice.focusConcept')} — {exercises.length} {t('lab.title').toLowerCase()}
+          <button type="button" onClick={() => onNavigate('/lab')} className="ml-3 text-primary-600 underline text-xs">
+            {t('common.exit')}
+          </button>
+        </div>
+      )}
+
       <div className="rounded-xl border border-border bg-surface-muted/40 px-4 py-3 mb-6 text-sm text-content-muted">
         {t('lab.safetyNote')}
       </div>
 
       <div className="flex gap-2 mb-6 flex-wrap">
-        {(['all', 'python', 'web', 'php'] as const).map((f) => (
+        {(['all', 'python', 'web', 'php', 'qt'] as const).map((f) => (
           <button
             key={f}
             type="button"

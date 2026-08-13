@@ -33,14 +33,13 @@ export function scheduleReview(
   else if (quality <= 2) confidence = Math.max(0, confidence - 1);
   else confidence = Math.max(0, Math.min(5, confidence + (quality - 3) * 0.5));
 
-  // Determine interval: use base intervals, but extend for high confidence + many reviews
-  const baseIdx = Math.min(Math.round(confidence), BASE_INTERVALS.length - 1);
-  let intervalDays = BASE_INTERVALS[baseIdx];
+  // FSRS-inspired: stability grows with successful reviews, shrinks on failure
+  const stability = Math.max(1, (state.review_count + 1) * (0.5 + confidence * 0.3));
+  let intervalDays = Math.round(stability * (quality >= 4 ? 1.4 : quality <= 2 ? 0.5 : 1));
 
-  // After several successful reviews, extend the interval
-  if (reviewCount > 3 && quality >= 4) {
-    intervalDays = Math.round(intervalDays * (1 + reviewCount * 0.15));
-  }
+  // Cap using fibonacci base as floor
+  const baseIdx = Math.min(Math.round(confidence), BASE_INTERVALS.length - 1);
+  intervalDays = Math.max(BASE_INTERVALS[baseIdx], intervalDays);
 
   // If mastery is high, extend further
   if (state.mastery >= 80) intervalDays = Math.round(intervalDays * 1.5);

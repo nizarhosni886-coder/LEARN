@@ -32,11 +32,13 @@ export interface ExternalExamIngest {
 export interface ExternalIngestPayload {
   version: 1;
   title?: string;
-  job_type?: 'exercises' | 'exam' | 'collection' | 'mixed' | 'bac_archive';
+  job_type?: 'exercises' | 'exam' | 'collection' | 'mixed' | 'bac_archive' | 'curriculum';
   source: ExternalSourceMeta;
   exercises?: ImportExercisePayload[];
   collections?: ImportCollection[];
   exams?: ExternalExamIngest[];
+  /** Full curriculum tree for curriculum_draft staging */
+  subjects?: ImportPayload['subjects'];
 }
 
 export function validateExternalIngestPayload(data: unknown): ExternalIngestPayload {
@@ -47,7 +49,8 @@ export function validateExternalIngestPayload(data: unknown): ExternalIngestPayl
   const hasContent =
     (payload.exercises?.length ?? 0) > 0 ||
     (payload.collections?.length ?? 0) > 0 ||
-    (payload.exams?.length ?? 0) > 0;
+    (payload.exams?.length ?? 0) > 0 ||
+    (payload.subjects?.length ?? 0) > 0;
   if (!hasContent) throw new Error('Aucun exercice, collection ou examen à importer');
   return payload;
 }

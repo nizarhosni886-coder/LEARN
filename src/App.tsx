@@ -25,6 +25,7 @@ import {
   TutorPage,
   SettingsPage,
   LabPage,
+  ChemLabPage,
   AdminPage,
   PageSuspense,
 } from '@/pages/lazy-pages';
@@ -67,7 +68,16 @@ function AppContent() {
 
     if (segs[0] === 'dashboard') return <DashboardPage onNavigate={navigate} />;
     if (segs[0] === 'learn') {
-      if (segs[1] === 'lesson' && segs[2]) return <LessonPage lessonId={segs[2]} onNavigate={navigate} />;
+      if (segs[1] === 'lesson' && segs[2]) {
+        const blockIdx = params.block ? Number(params.block) : undefined;
+        return (
+          <LessonPage
+            lessonId={segs[2]}
+            onNavigate={navigate}
+            initialBlockIndex={Number.isFinite(blockIdx) ? blockIdx : undefined}
+          />
+        );
+      }
       return <LearnPage onNavigate={navigate} subjectId={params.subject} />;
     }
     if (segs[0] === 'practice') {
@@ -83,7 +93,7 @@ function AppContent() {
           />
         );
       }
-      return <PracticePage onNavigate={navigate} mode={params.mode} />;
+      return <PracticePage onNavigate={navigate} mode={params.mode} conceptId={params.concept} />;
     }
     if (segs[0] === 'exams') {
       if (segs[1] && segs[2] === 'study') return <ExamRunnerPage examId={segs[1]} mode="study" onNavigate={navigate} />;
@@ -95,9 +105,10 @@ function AppContent() {
     if (segs[0] === 'progress') return <ProgressPage onNavigate={navigate} />;
     if (segs[0] === 'mistakes') return <MistakesPage onNavigate={navigate} />;
     if (segs[0] === 'planner') return <PlannerPage onNavigate={navigate} />;
-    if (segs[0] === 'tutor') return <TutorPage onNavigate={navigate} />;
+    if (segs[0] === 'tutor') return <TutorPage onNavigate={navigate} conceptId={params.concept} mistakeId={params.mistake} />;
     if (segs[0] === 'settings') return <SettingsPage onNavigate={navigate} />;
-    if (segs[0] === 'lab') return <LabPage onNavigate={navigate} />;
+    if (segs[0] === 'lab') return <LabPage onNavigate={navigate} conceptId={params.concept} />;
+    if (segs[0] === 'chem-lab') return <ChemLabPage onNavigate={navigate} />;
     if (segs[0] === 'admin' && profile?.role === 'admin') return <AdminPage onNavigate={navigate} />;
     if (segs[0] === 'profile') return <SettingsPage onNavigate={navigate} />;
     return <DashboardPage onNavigate={navigate} />;

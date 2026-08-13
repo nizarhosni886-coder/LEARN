@@ -1,13 +1,17 @@
 /** Code sandbox types — Phase H programming lab. */
 
-export type SandboxEnvironment = 'python' | 'web' | 'php';
+export type SandboxEnvironment = 'python' | 'web' | 'php' | 'qt';
 
 export type CodeTestType =
   | 'stdout_equals'
   | 'stdout_contains'
   | 'python_expression'
   | 'html_contains'
-  | 'js_dom_text';
+  | 'js_dom_text'
+  | 'ui_xml_contains'
+  | 'ui_has_widget'
+  | 'ui_layout_valid'
+  | 'ui_signal_slot_present';
 
 export interface CodeTestCase {
   id: string;
@@ -59,6 +63,7 @@ export interface CodeSubmissionPayload {
   css?: string;
   js?: string;
   predictAnswer?: string;
+  uiXml?: string;
 }
 
 export function parseCodeExerciseConfig(config: Record<string, unknown>): CodeExerciseConfig {
@@ -89,10 +94,16 @@ export function initialCodeForExercise(
       js: config.starter_js ?? '// Votre JavaScript ici',
     };
   }
+  if (config.environment === 'qt') {
+    if (questionType === 'debug_code' && config.broken_code) {
+      return { uiXml: config.broken_code };
+    }
+    return { uiXml: config.starter_code ?? '' };
+  }
   if (questionType === 'debug_code' && config.broken_code) {
     return { python: config.broken_code };
   }
-  if (questionType === 'complete_code' && config.starter_code) {
+  if (questionType === 'complete_code' && config.starter_code && config.environment !== 'qt') {
     return { python: config.starter_code };
   }
   return { python: config.starter_code ?? '# Écrivez votre code Python ici\n' };

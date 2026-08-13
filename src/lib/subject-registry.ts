@@ -5,13 +5,27 @@ export type SubjectFamily = 'stem' | 'tic' | 'language';
 export type PedagogicalMode =
   | 'concept_viz'
   | 'concept_lab'
+  | 'algo_theory'
+  | 'programming'
+  | 'web_lab'
+  | 'database'
+  | 'systems_theory'
+  | 'chemistry'
+  | 'language'
+  /** @deprecated legacy — use algo_theory / systems_theory */
   | 'tic_theory'
-  | 'tic_practical'
-  | 'language';
+  /** @deprecated legacy — use programming / web_lab */
+  | 'tic_practical';
 
 export type ContentLocale = 'fr' | 'en' | 'ar' | 'de' | 'ru';
 
 export type PracticalEnvironment = 'python' | 'web' | 'php' | 'qt';
+
+export type InformatiqueTrack = 'algorithmique' | 'programmation' | 'web' | 'bdd' | 'systemes';
+
+export type ReferenceSyntax = 'pascal';
+
+export type PracticalSyntax = 'python' | 'web' | 'sql';
 
 export interface SubjectMeta {
   slug: string;
@@ -26,6 +40,9 @@ export interface SubjectMeta {
   practicalEnvironment?: PracticalEnvironment | null;
   color: string;
   sortOrder: number;
+  referenceSyntax?: ReferenceSyntax | null;
+  practicalSyntax?: PracticalSyntax | null;
+  informatiqueTrack?: InformatiqueTrack;
 }
 
 const STEM_BLOCKS = [
@@ -36,21 +53,45 @@ const STEM_BLOCKS = [
 
 const STEM_EXERCISES = ['multiple_choice', 'numeric', 'text', 'true_false', 'multi_part'];
 
-const TIC_THEORY_BLOCKS = [
+const CHEMISTRY_BLOCKS = [
+  ...STEM_BLOCKS,
+  'chemical_equation', 'reaction_diagram', 'molar_calculation',
+  'concentration_calculation', 'experimental_data',
+];
+
+const ALGO_THEORY_BLOCKS = [
   'heading', 'explanation', 'diagram', 'definition', 'algorithm_trace', 'pseudo_code',
   'question', 'checkpoint', 'common_mistakes', 'source_reference',
 ];
 
-const TIC_THEORY_EXERCISES = [
+const ALGO_THEORY_EXERCISES = [
   'multiple_choice', 'true_false', 'text', 'diagram_label', 'trace_table', 'pseudo_code',
 ];
 
-const TIC_PRACTICAL_BLOCKS = [
+const PROGRAMMING_BLOCKS = [
   'heading', 'lab_instructions', 'code_starter', 'test_spec', 'explanation', 'source_reference',
 ];
 
-const TIC_PRACTICAL_EXERCISES = [
+const PROGRAMMING_EXERCISES = [
   'write_code', 'debug_code', 'predict_output', 'complete_code', 'refactor_code', 'text',
+];
+
+const WEB_BLOCKS = [
+  'heading', 'lab_instructions', 'code_starter', 'test_spec', 'explanation', 'source_reference',
+];
+
+const DATABASE_BLOCKS = [
+  'heading', 'explanation', 'diagram', 'definition', 'code_starter', 'question', 'checkpoint',
+  'source_reference',
+];
+
+const DATABASE_EXERCISES = [
+  'multiple_choice', 'true_false', 'text', 'write_code',
+];
+
+const SYSTEMS_BLOCKS = [
+  'heading', 'explanation', 'diagram', 'definition', 'question', 'checkpoint',
+  'common_mistakes', 'source_reference',
 ];
 
 const LANGUAGE_BLOCKS = [
@@ -61,6 +102,15 @@ const LANGUAGE_BLOCKS = [
 const LANGUAGE_EXERCISES = [
   'multiple_choice', 'true_false', 'text', 'gap_fill', 'translation',
   'writing_prompt', 'comprehension_mcq', 'correction',
+];
+
+/** Canonical order for Informatique track pills in Learn / Mistakes. */
+export const INFORMATIQUE_TRACK_ORDER: InformatiqueTrack[] = [
+  'algorithmique',
+  'programmation',
+  'web',
+  'bdd',
+  'systemes',
 ];
 
 export const SUBJECT_REGISTRY: SubjectMeta[] = [
@@ -91,31 +141,93 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     sortOrder: 2,
   },
   {
-    slug: 'tic-theorie',
-    name: 'TIC — Théorie',
-    description: 'Informatique théorique : architecture, réseaux, bases de données, sécurité.',
-    family: 'tic',
-    pedagogicalMode: 'tic_theory',
+    slug: 'chimie',
+    name: 'Chimie',
+    description: 'Programme de Chimie — Baccalauréat Informatique (CNP, Tunisie).',
+    family: 'stem',
+    pedagogicalMode: 'chemistry',
     contentLocale: 'fr',
     assessmentModes: ['written'],
-    supportedExerciseTypes: TIC_THEORY_EXERCISES,
-    supportedBlockTypes: TIC_THEORY_BLOCKS,
-    color: '#0891b2',
+    supportedExerciseTypes: STEM_EXERCISES,
+    supportedBlockTypes: CHEMISTRY_BLOCKS,
+    color: '#059669',
     sortOrder: 3,
   },
   {
-    slug: 'tic-pratique',
-    name: 'TIC — Pratique',
-    description: 'Programmation et projets : Python, Web, PHP, Qt Designer.',
+    slug: 'informatique-algorithmique',
+    name: 'Informatique — Algorithmique & Théorie',
+    description: 'Raisonnement algorithmique, traces, exercices écrits — référence Pascal (manuel CNP historique).',
     family: 'tic',
-    pedagogicalMode: 'tic_practical',
+    pedagogicalMode: 'algo_theory',
+    contentLocale: 'fr',
+    assessmentModes: ['written'],
+    supportedExerciseTypes: ALGO_THEORY_EXERCISES,
+    supportedBlockTypes: ALGO_THEORY_BLOCKS,
+    referenceSyntax: 'pascal',
+    informatiqueTrack: 'algorithmique',
+    color: '#0891b2',
+    sortOrder: 4,
+  },
+  {
+    slug: 'informatique-programmation',
+    name: 'Informatique — Programmation',
+    description: 'Python, tests automatisés, débogage, prédictions de sortie, Qt Designer.',
+    family: 'tic',
+    pedagogicalMode: 'programming',
     contentLocale: 'fr',
     assessmentModes: ['written', 'practical'],
-    supportedExerciseTypes: TIC_PRACTICAL_EXERCISES,
-    supportedBlockTypes: TIC_PRACTICAL_BLOCKS,
+    supportedExerciseTypes: PROGRAMMING_EXERCISES,
+    supportedBlockTypes: PROGRAMMING_BLOCKS,
     practicalEnvironment: 'python',
+    practicalSyntax: 'python',
+    informatiqueTrack: 'programmation',
     color: '#0d9488',
-    sortOrder: 4,
+    sortOrder: 5,
+  },
+  {
+    slug: 'informatique-web',
+    name: 'Informatique — Web',
+    description: 'HTML, CSS, JavaScript, PHP — atelier navigateur intégré.',
+    family: 'tic',
+    pedagogicalMode: 'web_lab',
+    contentLocale: 'fr',
+    assessmentModes: ['written', 'practical'],
+    supportedExerciseTypes: [...PROGRAMMING_EXERCISES, 'text'],
+    supportedBlockTypes: WEB_BLOCKS,
+    practicalEnvironment: 'web',
+    practicalSyntax: 'web',
+    informatiqueTrack: 'web',
+    color: '#14b8a6',
+    sortOrder: 6,
+  },
+  {
+    slug: 'informatique-bdd',
+    name: 'Informatique — Bases de données',
+    description: 'Modèle relationnel, SQL, conception — Manuel CNP (Database.pdf).',
+    family: 'tic',
+    pedagogicalMode: 'database',
+    contentLocale: 'fr',
+    assessmentModes: ['written', 'practical'],
+    supportedExerciseTypes: DATABASE_EXERCISES,
+    supportedBlockTypes: DATABASE_BLOCKS,
+    practicalSyntax: 'sql',
+    informatiqueTrack: 'bdd',
+    color: '#6366f1',
+    sortOrder: 7,
+  },
+  {
+    slug: 'informatique-systemes',
+    name: 'Informatique — Systèmes & Réseaux',
+    description: 'Architecture, systèmes d\'exploitation, réseaux, sécurité informatique.',
+    family: 'tic',
+    pedagogicalMode: 'systems_theory',
+    contentLocale: 'fr',
+    assessmentModes: ['written'],
+    supportedExerciseTypes: ALGO_THEORY_EXERCISES,
+    supportedBlockTypes: SYSTEMS_BLOCKS,
+    informatiqueTrack: 'systemes',
+    color: '#0284c7',
+    sortOrder: 8,
   },
   {
     slug: 'francais',
@@ -128,7 +240,7 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     supportedExerciseTypes: LANGUAGE_EXERCISES,
     supportedBlockTypes: LANGUAGE_BLOCKS,
     color: '#dc2626',
-    sortOrder: 5,
+    sortOrder: 9,
   },
   {
     slug: 'anglais',
@@ -141,7 +253,7 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     supportedExerciseTypes: LANGUAGE_EXERCISES,
     supportedBlockTypes: LANGUAGE_BLOCKS,
     color: '#ea580c',
-    sortOrder: 6,
+    sortOrder: 10,
   },
   {
     slug: 'arabe',
@@ -154,7 +266,7 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     supportedExerciseTypes: LANGUAGE_EXERCISES,
     supportedBlockTypes: LANGUAGE_BLOCKS,
     color: '#16a34a',
-    sortOrder: 7,
+    sortOrder: 11,
   },
   {
     slug: 'allemand',
@@ -167,7 +279,7 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     supportedExerciseTypes: LANGUAGE_EXERCISES,
     supportedBlockTypes: LANGUAGE_BLOCKS,
     color: '#ca8a04',
-    sortOrder: 8,
+    sortOrder: 12,
   },
   {
     slug: 'russe',
@@ -180,7 +292,7 @@ export const SUBJECT_REGISTRY: SubjectMeta[] = [
     supportedExerciseTypes: LANGUAGE_EXERCISES,
     supportedBlockTypes: LANGUAGE_BLOCKS,
     color: '#9333ea',
-    sortOrder: 9,
+    sortOrder: 13,
   },
 ];
 
@@ -190,6 +302,6 @@ export const SUBJECT_REGISTRY_BY_SLUG = Object.fromEntries(
 
 export const FAMILY_LABELS: Record<SubjectFamily, string> = {
   stem: 'Sciences',
-  tic: 'TIC',
+  tic: 'Informatique',
   language: 'Langues',
 };

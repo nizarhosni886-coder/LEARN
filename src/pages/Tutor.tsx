@@ -5,7 +5,11 @@ import { useI18n } from '@/context/I18nContext';
 import { PageHeader, EmptyState } from '@/components/ui/Feedback';
 import { createAIProvider } from '@/lib/ai/provider';
 import { MathText } from '@/components/MathText';
-import type { TutorMessage } from '@/lib/ai/types';
+import {
+  fetchConceptById, fetchConceptMastery, fetchMistakeById, fetchExerciseById,
+} from '@/lib/data';
+import { formatUserAnswer } from '@/lib/format-answer';
+import type { TutorMessage, TutorContext } from '@/lib/ai/types';
 
 const SUGGESTED_PROMPTS = [
   'Explique la règle de la chaîne',
@@ -15,18 +19,60 @@ const SUGGESTED_PROMPTS = [
   'Qu\'est-ce que la loi d\'Ohm ?',
 ];
 
-export function TutorPage({ onNavigate }: { onNavigate: (p: string) => void }) {
+export function TutorPage({
+  onNavigate,
+  conceptId,
+  mistakeId,
+}: {
+  onNavigate: (p: string) => void;
+  conceptId?: string;
+  mistakeId?: string;
+}) {
   const { user } = useAuth();
   const { t } = useI18n();
   const provider = createAIProvider();
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [context, setContext] = useState<TutorContext>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+  const booted = useRef(false);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, thinking]);
+
+  useEffect(() => {
+    if (!user || booted.current) return;
+    booted.current = true;
+    (async () => {
+      const ctx: TutorContext = {};
+      if (conceptId) {
+        const [con, mastery] = await Promise.all([
+          fetchConceptById(conceptId),
+          fetchConceptMastery(user.id),
+        ]);
+        if (con) ctx.conceptName = con.name;
+        const m = mastery.find((row) => row.concept_id === conceptId);
+        if (m) ctx.masteryScore = m.mastery_score;
+      }
+      if (mistakeId) {
+        const mistake = await fetchMistakeById(mistakeId);
+        if (mistake) {
+          const ex = await fetchExerciseById(mistake.exercise_id);
+          ctx.recentMistake = `${ex?.body?.slice(0, 200) ?? 'Erreur'} — ${formatUserAnswer(mistake.user_answer)}`;
+          if (ex) ctx.exerciseBody = ex.body;
+        }
+      }
+      setContext(ctx);
+      if (ctx.conceptName || ctx.recentMistake) {
+        const intro = ctx.recentMistake
+          ? `Je vois une erreur récente${ctx.conceptName ? ` sur « ${ctx.conceptName} »` : ''}. Décris ce que tu as essayé et où tu bloques.`
+          : `Tu travailles sur « ${ctx.conceptName} »${ctx.masteryScore != null ? ` (maîtrise ${ctx.masteryScore}%)` : ''}. Quelle est ta question ?`;
+        setMessages([{ role: 'assistant', content: intro }]);
+      }
+    })();
+  }, [user, conceptId, mistakeId]);
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return;
@@ -36,7 +82,7 @@ export function TutorPage({ onNavigate }: { onNavigate: (p: string) => void }) {
     setInput('');
     setThinking(true);
     try {
-      const response = await provider.chat(nextMessages);
+      const response = await provider.chat(nextMessages, context);
       setMessages((prev) => [...prev, { role: 'assistant', content: response }]);
     } catch {
       setMessages((prev) => [...prev, { role: 'assistant', content: 'Erreur de connexion au tuteur. Réessaie plus tard.' }]);
@@ -48,6 +94,16 @@ export function TutorPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   return (
     <div className="animate-fade-in flex flex-col h-[calc(100vh-8rem)] max-w-3xl mx-auto">
       <PageHeader title={t('tutor.title')} subtitle={t('tutor.subtitle')} />
+
+      {(context.conceptName || context.recentMistake) && (
+        <div className="rounded-xl bg-surface-muted border border-border px-4 py-2 mb-4 text-xs text-content-muted">
+          {context.conceptName && <span className="font-medium text-content">{context.conceptName}</span>}
+          {context.masteryScore != null && <span className="ml-2">· {context.masteryScore}%</span>}
+          {context.recentMistake && (
+            <p className="mt-1 line-clamp-2">{context.recentMistake}</p>
+          )}
+        </div>
+      )}
 
       {!provider.isConfigured() && (
         <div className="rounded-xl bg-accent-50 dark:bg-accent-500/10 border border-accent-200 dark:border-accent-500/20 px-4 py-3 mb-4 text-sm text-content-muted">

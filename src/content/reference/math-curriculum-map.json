@@ -1,16 +1,10 @@
 {
   "sourceDocument": {
     "id": "manual-math-4si-cnp",
-    "title": "Mathématiques — 4ème année SI",
-    "authors": [
-      "Mahfoudh BRAHIM",
-      "Mohamed Nacer SOUIBKI",
-      "Mounir BEN MANSOUR",
-      "Mohamed DGA"
-    ],
-    "publisher": "Centre National Pédagogique — Tunisie",
-    "totalPdfPages": 304,
-    "fileName": "Officel Math book.pdf"
+    "title": "Mathématiques — 4ème SI",
+    "fileName": "Officel Math book.pdf",
+    "subjectSlug": "mathematiques",
+    "totalPdfPages": 304
   },
   "chapters": [
     {
@@ -52,20 +46,8 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Propriété",
-        "Activité d+",
-        "Remarque?",
-        "suite arithmétique",
-        "suite géométrique",
-        "monotone",
-        "convergent",
-        "limite",
-        "primitive",
-        "continu",
-        "logarithme",
-        "exponentielle"
+        "suite",
+        "limite"
       ],
       "extractionNotes": []
     },
@@ -108,13 +90,7 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Activité d+",
-        "Remarque?",
-        "monotone",
-        "limite",
-        "continu"
+        "limite"
       ],
       "extractionNotes": []
     },
@@ -149,15 +125,8 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Activité d+",
-        "Remarque?",
-        "monotone",
         "limite",
-        "dérivée",
-        "primitive",
-        "continu"
+        "dérivée"
       ],
       "extractionNotes": []
     },
@@ -200,14 +169,8 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Activité d+",
-        "Remarque?",
         "limite",
-        "dérivée",
-        "primitive",
-        "continu"
+        "dérivée"
       ],
       "extractionNotes": []
     },
@@ -246,12 +209,9 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Propriété",
-        "Activité d+",
+        "suite",
         "limite",
-        "dérivée",
-        "logarithme"
+        "dérivée"
       ],
       "extractionNotes": []
     },
@@ -298,20 +258,9 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Propriété",
-        "Activité d+",
-        "Remarque?",
-        "suite géométrique",
-        "monotone",
-        "convergent",
+        "suite",
         "limite",
-        "dérivée",
-        "primitive",
-        "continu",
-        "logarithme",
-        "exponentielle"
+        "dérivée"
       ],
       "extractionNotes": []
     },
@@ -354,16 +303,9 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Propriété",
-        "Activité d+",
-        "Remarque?",
+        "suite",
         "limite",
-        "dérivée",
-        "primitive",
-        "logarithme",
-        "exponentielle",
-        "intégrale"
+        "dérivée"
       ],
       "extractionNotes": []
     },
@@ -426,34 +368,11 @@
         }
       ],
       "keyTerms": [
-        "Définition?",
-        "Théorème",
-        "Propriété",
-        "Activité d+",
-        "Remarque?",
-        "convergent",
-        "limite",
-        "primitive",
-        "continu",
-        "logarithme",
-        "exponentielle",
-        "intégrale"
+        "suite",
+        "limite"
       ],
       "extractionNotes": []
     }
   ],
-  "generatedAt": "2026-08-13T11:06:15.893Z",
-  "gapAnalysis": {
-    "existingSlugs": {},
-    "gaps": [
-      {
-        "chapter": "suites-reelles",
-        "type": "missing_concept",
-        "item": "Suites et fonctions (lien limite suite / limite fonction)",
-        "sourcePages": "Manuel p. 26–46"
-      }
-    ],
-    "appTopicCount": 3,
-    "pdfSectionCount": 7
-  }
+  "generatedAt": "2026-08-13T17:32:41.899Z"
 }

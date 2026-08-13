@@ -16,7 +16,7 @@ export interface TicSeedExercise {
 export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   {
     slug: 'py-hello-stdout',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-programmation',
     concept_slug: 'python-base',
     question_type: 'write_code',
     difficulty: 1,
@@ -34,7 +34,7 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'py-sum-loop',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-programmation',
     concept_slug: 'python-base',
     question_type: 'write_code',
     difficulty: 2,
@@ -50,7 +50,7 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'py-debug-off-by-one',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-programmation',
     concept_slug: 'python-base',
     question_type: 'debug_code',
     difficulty: 2,
@@ -65,7 +65,7 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'py-predict-range',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-programmation',
     concept_slug: 'python-base',
     question_type: 'predict_output',
     difficulty: 1,
@@ -79,8 +79,8 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'web-hello-dom',
-    subject_slug: 'tic-pratique',
-    concept_slug: 'html-css',
+    subject_slug: 'informatique-web',
+    concept_slug: 'html5-structure',
     question_type: 'write_code',
     difficulty: 2,
     body: 'Modifie le HTML pour que `#app` affiche le texte **Hello Web**.',
@@ -97,7 +97,7 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'web-button-color',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-web',
     concept_slug: 'javascript-base',
     question_type: 'write_code',
     difficulty: 3,
@@ -115,7 +115,7 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
   },
   {
     slug: 'php-predict-echo',
-    subject_slug: 'tic-pratique',
+    subject_slug: 'informatique-web',
     concept_slug: 'php-base',
     question_type: 'predict_output',
     difficulty: 2,
@@ -126,5 +126,55 @@ export const TIC_PRACTICAL_EXERCISES: TicSeedExercise[] = [
       predict_answer: '12',
     },
     solution: '12',
+  },
+  {
+    slug: 'qt-widgets-upload',
+    subject_slug: 'informatique-programmation',
+    concept_slug: 'qt-widgets',
+    question_type: 'write_code',
+    difficulty: 2,
+    body: 'Crée un fichier `.ui` avec une **QVBoxLayout** contenant un **QPushButton** nommé `btnHello`. Uploade ton fichier pour validation.',
+    config: {
+      environment: 'qt',
+      starter_code: `<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0">\n <class>MainWindow</class>\n <widget class="QWidget" name="MainWindow">\n  <!-- complète le layout et le bouton -->\n </widget>\n</ui>`,
+      tests: [
+        { id: 't1', name: 'Layout vertical', type: 'ui_has_widget', expected: 'QVBoxLayout' },
+        { id: 't2', name: 'Bouton présent', type: 'ui_has_widget', expected: 'QPushButton' },
+        { id: 't3', name: 'Nom btnHello', type: 'ui_xml_contains', expected: 'name="btnHello"' },
+      ],
+    },
+    hints: ['Ouvre Qt Designer localement, ou édite le XML directement.'],
+    tags: ['qt', 'lab-demo'],
+  },
+  {
+    slug: 'qt-projet-complete',
+    subject_slug: 'informatique-programmation',
+    concept_slug: 'qt-projet',
+    question_type: 'complete_code',
+    difficulty: 3,
+    body: 'Complète le `.ui` starter : ajoute un **QLabel** avec le texte `BAC Master` dans la layout existante.',
+    config: {
+      environment: 'qt',
+      starter_code: `<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0">\n <class>Form</class>\n <widget class="QWidget" name="Form">\n  <layout class="QVBoxLayout" name="verticalLayout">\n   <!-- ajoute un QLabel ici -->\n  </layout>\n </widget>\n</ui>`,
+      tests: [
+        { id: 't1', name: 'QLabel présent', type: 'ui_has_widget', expected: 'QLabel' },
+        { id: 't2', name: 'Texte BAC Master', type: 'ui_xml_contains', expected: 'BAC Master' },
+        { id: 't3', name: 'Layout valide', type: 'ui_layout_valid', expected: 'layout' },
+      ],
+    },
+  },
+  {
+    slug: 'qt-signals-predict',
+    subject_slug: 'informatique-programmation',
+    concept_slug: 'qt-widgets',
+    question_type: 'predict_output',
+    difficulty: 2,
+    body: 'Dans Qt, quel signal est typiquement émis quand l\'utilisateur clique sur un QPushButton ? (réponse exacte attendue)',
+    config: {
+      environment: 'qt',
+      predict_code: 'QPushButton *btn = new QPushButton("OK");\n// connect(btn, SIGNAL(???), ...)',
+      predict_answer: 'clicked()',
+    },
+    solution: 'clicked()',
   },
 ];

@@ -88,6 +88,7 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
           supported_exercise_types: sub.supported_exercise_types ?? [],
           supported_block_types: sub.supported_block_types ?? [],
           practical_environment: sub.practical_environment ?? null,
+          metadata: sub.metadata ?? {},
         },
         { onConflict: 'slug' },
       )
@@ -304,10 +305,16 @@ export async function importTicPracticalLabExercises() {
   return importTicPracticalExercises();
 }
 
+export async function importChimieLabExercises() {
+  const { importChimieExercises } = await import('@/lib/import/exercises');
+  return importChimieExercises();
+}
+
 export {
   stageExternalImport,
   stageLegacyImportFromJson,
   stageExternalImportFromJson,
+  stageCurriculumDraftImport,
   publishImportItem,
   rejectImportItem,
 } from '@/lib/import/ingestion';

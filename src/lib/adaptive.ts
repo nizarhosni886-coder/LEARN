@@ -2,11 +2,23 @@
 // Uses mastery scores, recent mistakes, difficulty, and time since practice.
 
 import type { Exercise, ConceptMastery, Mistake } from '@/types';
+import { redirectToWeakestPrerequisite } from '@/lib/prerequisiteGraph';
 
 export interface AdaptiveContext {
   mastery: ConceptMastery[];
   mistakes: Mistake[];
   recentExerciseIds: string[]; // recently attempted exercise IDs
+  /** conceptId → direct prerequisite concept ids */
+  prerequisiteMap?: Map<string, string[]>;
+}
+
+function practiceConceptId(
+  conceptId: string,
+  context: AdaptiveContext,
+): string {
+  if (!context.prerequisiteMap) return conceptId;
+  const prereqs = context.prerequisiteMap.get(conceptId) ?? [];
+  return redirectToWeakestPrerequisite(conceptId, prereqs, context.mastery);
 }
 
 export interface ExerciseSelection {
@@ -62,34 +74,39 @@ export function selectAdaptiveExercises(
   if (mode === 'weakness') {
     // Exercises from concepts with mistakes first
     for (const conceptId of mistakeConcepts) {
+      const effectiveId = practiceConceptId(conceptId, context);
       const exercises = allExercises.filter(
-        (e) => e.concept_id === conceptId && !usedIds.has(e.id),
+        (e) => e.concept_id === effectiveId && !usedIds.has(e.id),
       );
-      const score = masteryMap.get(conceptId) ?? 0;
+      const score = masteryMap.get(effectiveId) ?? 0;
       const targetDiff = targetDifficulty(score);
-      // Sort by closeness to target difficulty
       exercises.sort((a, b) => Math.abs(a.difficulty - targetDiff) - Math.abs(b.difficulty - targetDiff));
       for (const ex of exercises) {
         if (selected.length >= count) break;
         selected.push(ex);
         usedIds.add(ex.id);
-        reasons[ex.id] = `You have unresolved mistakes in this concept (mastery: ${score}%).`;
+        reasons[ex.id] = effectiveId !== conceptId
+          ? `Prerequisite reinforcement before ${conceptId} (mastery: ${score}%).`
+          : `You have unresolved mistakes in this concept (mastery: ${score}%).`;
       }
     }
     // Then weakest concepts
     for (const conceptId of weakConcepts) {
       if (selected.length >= count) break;
+      const effectiveId = practiceConceptId(conceptId, context);
       const exercises = allExercises.filter(
-        (e) => e.concept_id === conceptId && !usedIds.has(e.id),
+        (e) => e.concept_id === effectiveId && !usedIds.has(e.id),
       );
-      const score = masteryMap.get(conceptId) ?? 0;
+      const score = masteryMap.get(effectiveId) ?? 0;
       const targetDiff = targetDifficulty(score);
       exercises.sort((a, b) => Math.abs(a.difficulty - targetDiff) - Math.abs(b.difficulty - targetDiff));
       for (const ex of exercises) {
         if (selected.length >= count) break;
         selected.push(ex);
         usedIds.add(ex.id);
-        reasons[ex.id] = `Your mastery is ${score}% — this concept needs reinforcement.`;
+        reasons[ex.id] = effectiveId !== conceptId
+          ? `Prerequisite reinforcement (mastery: ${score}%).`
+          : `Your mastery is ${score}% — this concept needs reinforcement.`;
       }
     }
   }

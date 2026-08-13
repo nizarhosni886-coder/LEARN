@@ -71,6 +71,20 @@ export function getConceptReadiness(
   return 'partial';
 }
 
+/** If prerequisites are weak, return the weakest prereq concept id instead of target. */
+export function redirectToWeakestPrerequisite(
+  targetConceptId: string,
+  prerequisiteConceptIds: string[],
+  mastery: ConceptMastery[],
+): string {
+  if (prerequisiteConceptIds.length === 0) return targetConceptId;
+  const weak = prerequisiteConceptIds
+    .map((id) => ({ id, score: masteryScore(mastery, id) }))
+    .filter((x) => x.score < MASTERY_READY_THRESHOLD)
+    .sort((a, b) => a.score - b.score);
+  return weak[0]?.id ?? targetConceptId;
+}
+
 /** Find weak prerequisites for a struggling concept — used for teacher-like recommendations. */
 export function diagnosePrerequisiteGaps(
   targetConceptId: string,

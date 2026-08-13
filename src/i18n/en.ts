@@ -98,7 +98,7 @@ export const en: typeof fr = {
   subjects: {
     ...fr.subjects,
     contentLocale: 'Content language',
-    family: { stem: 'Sciences', tic: 'ICT', language: 'Languages' },
+    family: { stem: 'Sciences', tic: 'Computer Science', language: 'Languages' },
   },
   locale: {
     interface: 'Interface language',
@@ -157,10 +157,16 @@ export const en: typeof fr = {
   lab: {
     ...fr.lab,
     title: 'Code Lab',
-    subtitle: 'Python, HTML/CSS/JS and PHP — isolated in-browser execution.',
+    subtitle: 'Python, HTML/CSS/JS, PHP and Qt (.ui) — in-browser execution or validation.',
     run: 'Run',
     reset: 'Reset',
     submitTests: 'Submit tests',
+  },
+  chemLab: {
+    ...fr.chemLab,
+    title: 'Chemistry Lab',
+    subtitle: 'Interactive simulations aligned with the official CNP manual.',
+    backToCourse: 'Back to Chemistry course',
   },
   practice: {
     ...fr.practice,

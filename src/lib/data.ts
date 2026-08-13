@@ -228,9 +228,13 @@ export async function fetchConceptMastery(userId: string): Promise<ConceptMaster
   return data as ConceptMastery[];
 }
 
-export async function fetchMistakes(userId: string, unresolvedOnly = false): Promise<Mistake[]> {
+export async function fetchMistakes(
+  userId: string,
+  options?: { unresolvedOnly?: boolean; subjectId?: string | null },
+): Promise<Mistake[]> {
   let q = supabase.from('mistakes').select('*').eq('user_id', userId).order('last_made_at', { ascending: false });
-  if (unresolvedOnly) q = q.eq('resolved', false);
+  if (options?.unresolvedOnly) q = q.eq('resolved', false);
+  if (options?.subjectId) q = q.eq('subject_id', options.subjectId);
   const { data, error } = await q;
   if (error) throw error;
   return data as Mistake[];
@@ -312,6 +316,36 @@ export async function fetchMistakeById(id: string): Promise<Mistake | null> {
   return data as Mistake | null;
 }
 
+export async function fetchLatestAttemptForExercise(
+  userId: string,
+  exerciseId: string,
+): Promise<ExerciseAttempt | null> {
+  const { data, error } = await supabase
+    .from('exercise_attempts')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('exercise_id', exerciseId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data as ExerciseAttempt | null;
+}
+
+async function autoCompleteStudyTasksForConcept(
+  userId: string,
+  conceptId: string,
+  taskTypes: string[] = ['practice', 'review'],
+): Promise<void> {
+  await supabase
+    .from('study_tasks')
+    .update({ is_completed: true, completed_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .eq('concept_id', conceptId)
+    .eq('is_completed', false)
+    .in('task_type', taskTypes);
+}
+
 export async function fetchAttemptsForDiagnostics(userId: string, limit = 100): Promise<ExerciseAttempt[]> {
   const { data, error } = await supabase
     .from('exercise_attempts')
@@ -342,6 +376,7 @@ export async function recordExerciseAttempt(
       user_id: userId,
       exercise_id: exercise.id,
       concept_id: exercise.concept_id,
+      subject_id: exercise.subject_id,
       is_correct: attempt.isCorrect,
       answer: attempt.answer,
       hints_used: attempt.hintsUsed,
@@ -386,6 +421,7 @@ export async function recordExerciseAttempt(
           exercise_id: exercise.id,
           concept_id: exercise.concept_id,
           skill_id: exercise.skill_id,
+          subject_id: exercise.subject_id,
           category,
           user_answer: attempt.answer,
         })
@@ -501,10 +537,14 @@ export async function recordExerciseAttempt(
     currentStreak: streak.current,
   });
 
+  if (exercise.concept_id && masteryScore >= 60) {
+    await autoCompleteStudyTasksForConcept(userId, exercise.concept_id);
+  }
+
   return { masteryScore, mistakeId, attemptId: attemptData.id };
 }
 
-/** Record practice from an inline lesson question (updates mastery, no exercise row). */
+/** Record practice from an inline lesson question (updates mastery + review schedule). */
 export async function recordConceptPractice(
   userId: string,
   conceptId: string,
@@ -525,6 +565,37 @@ export async function recordConceptPractice(
 
   await supabase.from('concept_mastery').upsert(
     { user_id: userId, concept_id: conceptId, ...updated },
+    { onConflict: 'user_id,concept_id' },
+  );
+
+  const { data: existingReview } = await supabase
+    .from('review_items')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('concept_id', conceptId)
+    .maybeSingle();
+
+  const quality = attempt.isCorrect ? (attempt.hintsUsed === 0 ? 5 : 4) : attempt.hintsUsed > 2 ? 1 : 2;
+  const scheduled = scheduleReview(
+    {
+      review_count: (existingReview as ReviewItem | null)?.review_count ?? 0,
+      confidence: (existingReview as ReviewItem | null)?.confidence ?? 0,
+      mastery: updated.mastery_score,
+      last_reviewed_at: (existingReview as ReviewItem | null)?.last_reviewed_at ?? null,
+    },
+    quality,
+  );
+
+  await supabase.from('review_items').upsert(
+    {
+      user_id: userId,
+      concept_id: conceptId,
+      last_reviewed_at: new Date().toISOString(),
+      next_review_at: scheduled.next_review_at,
+      review_count: scheduled.review_count,
+      confidence: scheduled.confidence,
+      mastery: updated.mastery_score,
+    },
     { onConflict: 'user_id,concept_id' },
   );
 
@@ -551,15 +622,34 @@ export async function recordConceptPractice(
     await checkAndAwardAchievements(userId, { justCorrect: true });
   }
 
+  if (updated.mastery_score >= 60) {
+    await autoCompleteStudyTasksForConcept(userId, conceptId);
+  }
+
   return updated.mastery_score;
 }
 
 export async function completeLesson(userId: string, lessonId: string): Promise<void> {
+  const { data: lessonRow } = await supabase
+    .from('lessons')
+    .select('concept_id')
+    .eq('id', lessonId)
+    .maybeSingle();
+
   await upsertLessonProgress(userId, lessonId, {
     status: 'completed',
     completion_pct: 100,
     completed_at: new Date().toISOString(),
   });
+
+  if (lessonRow?.concept_id) {
+    await supabase
+      .from('study_tasks')
+      .update({ is_completed: true, completed_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .eq('concept_id', lessonRow.concept_id)
+      .eq('is_completed', false);
+  }
 
   const today = new Date().toISOString().split('T')[0];
   const { data: existingLog } = await supabase
@@ -886,13 +976,15 @@ const CODE_QUESTION_TYPES = [
 ];
 
 /** Approved programming lab exercises (TIC pratique). */
-export async function fetchLabExercises(): Promise<Exercise[]> {
-  const { data, error } = await supabase
+export async function fetchLabExercises(conceptId?: string): Promise<Exercise[]> {
+  let query = supabase
     .from('exercises')
     .select('*')
     .in('question_type', CODE_QUESTION_TYPES)
     .eq('content_status', 'approved')
     .order('difficulty');
+  if (conceptId) query = query.eq('concept_id', conceptId);
+  const { data, error } = await query;
   if (error) throw error;
   return (data ?? []) as Exercise[];
 }

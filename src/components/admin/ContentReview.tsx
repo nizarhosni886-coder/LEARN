@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, XCircle, Tag, FileText, Layers, AlertCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Tag, FileText, Layers, AlertCircle, BookOpen } from 'lucide-react';
 import { useI18n } from '@/context/I18nContext';
 import {
   fetchImportJobs, fetchImportItems, publishImportItem, rejectImportItem, updateImportItemTags,
@@ -85,19 +85,26 @@ export function AdminContentReview() {
   const typeIcon = (type: string) => {
     if (type === 'collection') return <Layers className="w-4 h-4" />;
     if (type === 'exam') return <FileText className="w-4 h-4" />;
+    if (type === 'curriculum_draft') return <BookOpen className="w-4 h-4" />;
     return <FileText className="w-4 h-4" />;
   };
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-content-muted">{t('admin.reviewHelp')}</p>
+      <div className="rounded-lg border border-warning-200 dark:border-warning-500/30 bg-warning-50/50 dark:bg-warning-500/5 px-4 py-3 text-sm text-content-muted">
+        <p className="font-medium text-content mb-1">{t('admin.reviewOcrTitle')}</p>
+        <p>{t('admin.reviewOcrHelp')}</p>
+      </div>
       {error && <p className="text-sm text-error-600">{error}</p>}
 
       {items.map((item) => {
         const body =
           item.item_type === 'exercise'
             ? String((item.payload as { body?: string }).body ?? '')
-            : item.title ?? '';
+            : item.item_type === 'curriculum_draft'
+              ? `${(item.payload as { subjects?: Array<{ chapters?: unknown[] }> }).subjects?.[0]?.chapters?.length ?? 0} chapitre(s) proposé(s)`
+              : item.title ?? '';
         const suggestions = item.suggested_tags as TagSuggestion[];
 
         return (
@@ -117,7 +124,7 @@ export function AdminContentReview() {
 
             {body && (
               <div className="text-sm text-content bg-surface-muted rounded-lg p-3 max-h-32 overflow-y-auto">
-                <MathText>{body.slice(0, 500)}{body.length > 500 ? '…' : ''}</MathText>
+                <MathText>{body.length > 500 ? `${body.slice(0, 500)}…` : body}</MathText>
               </div>
             )}
 

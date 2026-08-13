@@ -48,17 +48,18 @@ const LANGUAGE_TRACK = [
   { slug: 'bac', name: 'Préparation BAC', desc: 'Sujets type examen et méthodologie.' },
 ];
 
-function buildLanguageChapters(localeLabel: string): ChapterDef[] {
+function buildLanguageChapters(localeLabel: string, pdfFile?: string): ChapterDef[] {
+  const pdfNote = pdfFile ? ` — Manuel : ${pdfFile}` : '';
   return LANGUAGE_TRACK.map((t) =>
-    langChapter(t.slug, t.name, `${t.desc} (${localeLabel})`, [
+    langChapter(t.slug, t.name, `${t.desc} (${localeLabel})${pdfNote}`, [
       skConcept(`${t.slug}-bases`, `${t.name} — bases`, t.desc),
       skConcept(`${t.slug}-exercices`, `${t.name} — exercices`, 'Séries et devoirs authentiques à importer.'),
     ]),
   );
 }
 
-export const frenchChapters = buildLanguageChapters('Français');
-export const englishChapters = buildLanguageChapters('English');
-export const arabicChapters = buildLanguageChapters('العربية');
-export const germanChapters = buildLanguageChapters('Deutsch');
+export const frenchChapters = buildLanguageChapters('Français', 'french.pdf');
+export const englishChapters = buildLanguageChapters('English', 'english.pdf');
+export const arabicChapters = buildLanguageChapters('العربية', 'arabe.pdf');
+export const germanChapters = buildLanguageChapters('Deutsch', 'german.pdf + germanPart2.pdf');
 export const russianChapters = buildLanguageChapters('Русский');

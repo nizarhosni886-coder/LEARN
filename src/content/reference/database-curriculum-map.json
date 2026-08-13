@@ -1,0 +1,111 @@
+{
+  "sourceDocument": {
+    "id": "manual-database-cnp",
+    "title": "Bases de données — CNP",
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 0,
+    "fileName": "Database.pdf",
+    "subjectSlug": "informatique-bdd"
+  },
+  "chapters": [
+    {
+      "slug": "modele-relationnel",
+      "name": "Modèle relationnel",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 1,
+      "manualPageEnd": 39,
+      "pdfPageStart": 1,
+      "pdfPageEnd": 39,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "normalisation",
+      "name": "Normalisation",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 40,
+      "manualPageEnd": 79,
+      "pdfPageStart": 40,
+      "pdfPageEnd": 79,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "sql-fondamental",
+      "name": "SQL fondamental",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 80,
+      "manualPageEnd": 119,
+      "pdfPageStart": 80,
+      "pdfPageEnd": 119,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "sql-avance",
+      "name": "SQL avancé",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 120,
+      "manualPageEnd": 159,
+      "pdfPageStart": 120,
+      "pdfPageEnd": 159,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "conception-bdd",
+      "name": "Conception de base de données",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 160,
+      "manualPageEnd": 199,
+      "pdfPageStart": 160,
+      "pdfPageEnd": 199,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "tp-pratiques",
+      "name": "TP pratiques SQL",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 200,
+      "manualPageEnd": 239,
+      "pdfPageStart": 200,
+      "pdfPageEnd": 239,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    },
+    {
+      "slug": "transactions-securite",
+      "name": "Transactions et intégrité",
+      "sourceDocument": "Database.pdf (structure manuelle — OCR en attente)",
+      "manualPageStart": 240,
+      "manualPageEnd": null,
+      "pdfPageStart": 240,
+      "pdfPageEnd": 0,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": [
+        "PDF scanné probable — OCR requis avant enrichissement."
+      ]
+    }
+  ],
+  "generatedAt": "2026-08-13T17:32:41.914Z"
+}

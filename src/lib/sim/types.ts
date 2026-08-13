@@ -17,7 +17,12 @@ export type SimType =
   | 'forced_oscillation'
   | 'filter_response'
   | 'wave_propagation'
-  | 'modulation';
+  | 'modulation'
+  | 'titration_curve'
+  | 'concentration_dilution'
+  | 'electrolysis_cell'
+  | 'alcohol_tests'
+  | 'oxidation_pathway';
 
 export interface SimConfig {
   simType: SimType | string;

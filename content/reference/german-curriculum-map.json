@@ -1,0 +1,61 @@
+{
+  "sourceDocument": {
+    "id": "manual-de-lang",
+    "title": "Deutsch",
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 0,
+    "fileName": "german.pdf",
+    "subjectSlug": "allemand"
+  },
+  "chapters": [
+    {
+      "slug": "comprehension",
+      "name": "Compréhension",
+      "sourceDocument": "Manuel officiel — Deutsch",
+      "manualPageStart": 1,
+      "manualPageEnd": 29,
+      "pdfPageStart": 1,
+      "pdfPageEnd": 29,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "grammaire",
+      "name": "Grammaire",
+      "sourceDocument": "Manuel officiel — Deutsch",
+      "manualPageStart": 30,
+      "manualPageEnd": 59,
+      "pdfPageStart": 30,
+      "pdfPageEnd": 59,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "expression",
+      "name": "Expression écrite",
+      "sourceDocument": "Manuel officiel — Deutsch",
+      "manualPageStart": 60,
+      "manualPageEnd": 89,
+      "pdfPageStart": 60,
+      "pdfPageEnd": 89,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "bac",
+      "name": "Préparation BAC",
+      "sourceDocument": "Manuel officiel — Deutsch",
+      "manualPageStart": 90,
+      "manualPageEnd": null,
+      "pdfPageStart": 90,
+      "pdfPageEnd": 0,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T17:32:41.918Z"
+}

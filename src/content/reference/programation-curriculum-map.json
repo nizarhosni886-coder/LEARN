@@ -1,0 +1,97 @@
+{
+  "sourceDocument": {
+    "id": "manual-programation-4si-cnp",
+    "title": "Algorithmique et programmation — Pascal",
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 0,
+    "fileName": "programation.pdf",
+    "subjectSlug": "informatique-algorithmique"
+  },
+  "chapters": [
+    {
+      "slug": "enregistrements-fichiers",
+      "name": "Enregistrements et fichiers",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 7,
+      "manualPageEnd": 72,
+      "pdfPageStart": 7,
+      "pdfPageEnd": 72,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "recursivite",
+      "name": "Récursivité",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 73,
+      "manualPageEnd": 94,
+      "pdfPageStart": 73,
+      "pdfPageEnd": 94,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "algorithmes-tri",
+      "name": "Algorithmes de tri",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 95,
+      "manualPageEnd": 122,
+      "pdfPageStart": 95,
+      "pdfPageEnd": 122,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "algorithmes-recurrents",
+      "name": "Algorithmes récurrents",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 123,
+      "manualPageEnd": 150,
+      "pdfPageStart": 123,
+      "pdfPageEnd": 150,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "algorithmes-arithmetique",
+      "name": "Algorithmes d'arithmétique",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 151,
+      "manualPageEnd": 186,
+      "pdfPageStart": 151,
+      "pdfPageEnd": 186,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "algorithmes-approximation",
+      "name": "Algorithmes d'approximation",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 187,
+      "manualPageEnd": 212,
+      "pdfPageStart": 187,
+      "pdfPageEnd": 212,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    },
+    {
+      "slug": "algorithmes-avances",
+      "name": "Algorithmes avancés",
+      "sourceDocument": "Manuel officiel — Algorithmique et programmation 4ème SI (CNP, Pascal)",
+      "manualPageStart": 213,
+      "manualPageEnd": null,
+      "pdfPageStart": 213,
+      "pdfPageEnd": 0,
+      "sections": [],
+      "keyTerms": [],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T17:32:41.912Z"
+}

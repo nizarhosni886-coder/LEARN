@@ -1,5 +1,6 @@
 import { runPythonCode, runPythonExpression } from '@/lib/sandbox/python-runner';
 import { runWebTests } from '@/lib/sandbox/web-runner';
+import { validateQtUi } from '@/lib/sandbox/qt-ui-validator';
 import type {
   CodeExerciseConfig,
   CodeSubmissionPayload,
@@ -86,6 +87,17 @@ export async function evaluateCodeExercise(
       submission.js ?? '',
       config.tests,
     );
+    const passed = results.filter((r) => r.passed).length;
+    return {
+      results,
+      passed,
+      total: results.length,
+      success: passed === results.length && results.length > 0,
+    };
+  }
+
+  if (config.environment === 'qt') {
+    const results = validateQtUi(submission.uiXml ?? '', config.tests);
     const passed = results.filter((r) => r.passed).length;
     return {
       results,

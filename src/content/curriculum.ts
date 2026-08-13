@@ -13,10 +13,20 @@ import {
 import { SUBJECT_REGISTRY_BY_SLUG } from '@/lib/subject-registry';
 import {
   buildSkeletonLesson,
-  buildTicPracticalIntro,
-  buildLanguageSkeletonLesson,
+  buildAlgorithmiqueLesson,
+  buildSystemsLesson,
+  buildProgrammingLesson,
+  buildWebLabLesson,
+  buildDatabaseLesson,
+  buildChemistryLesson,
 } from './skeleton-lesson';
-import { ticTheoryChapters, ticPracticalChapters } from './tic';
+import { buildLanguageLesson } from './language-pedagogy';
+import { informatiqueAlgorithmiqueChapters } from './informatique-algorithmique';
+import { informatiqueSystemesChapters } from './informatique-systemes';
+import { informatiqueProgrammationChapters } from './informatique-programmation';
+import { informatiqueWebChapters } from './informatique-web';
+import { informatiqueBddChapters } from './informatique-bdd';
+import { chimieChapters } from './chimie';
 import {
   frenchChapters,
   englishChapters,
@@ -41,18 +51,46 @@ const rawSubjects: SubjectDef[] = [
     chapters: physicsChapters,
   },
   {
-    slug: 'tic-theorie',
-    name: 'TIC — Théorie',
-    description: 'Informatique théorique — Baccalauréat Informatique (Tunisie).',
-    color: '#0891b2',
-    chapters: ticTheoryChapters,
+    slug: 'chimie',
+    name: 'Chimie',
+    description: 'Programme de Chimie — Baccalauréat Informatique (CNP, chimie.pdf).',
+    color: '#059669',
+    chapters: chimieChapters,
   },
   {
-    slug: 'tic-pratique',
-    name: 'TIC — Pratique',
-    description: 'Programmation et projets — Baccalauréat Informatique (Tunisie).',
+    slug: 'informatique-algorithmique',
+    name: 'Informatique — Algorithmique & Théorie',
+    description: 'Raisonnement algorithmique — référence Pascal (manuel CNP historique).',
+    color: '#0891b2',
+    chapters: informatiqueAlgorithmiqueChapters,
+  },
+  {
+    slug: 'informatique-programmation',
+    name: 'Informatique — Programmation',
+    description: 'Python, tests, débogage, Qt Designer.',
     color: '#0d9488',
-    chapters: ticPracticalChapters,
+    chapters: informatiqueProgrammationChapters,
+  },
+  {
+    slug: 'informatique-web',
+    name: 'Informatique — Web',
+    description: 'HTML, CSS, JavaScript, PHP — atelier navigateur.',
+    color: '#14b8a6',
+    chapters: informatiqueWebChapters,
+  },
+  {
+    slug: 'informatique-bdd',
+    name: 'Informatique — Bases de données',
+    description: 'Modèle relationnel, SQL, conception — Manuel CNP (Database.pdf).',
+    color: '#6366f1',
+    chapters: informatiqueBddChapters,
+  },
+  {
+    slug: 'informatique-systemes',
+    name: 'Informatique — Systèmes & Réseaux',
+    description: 'Architecture, OS, réseaux, sécurité.',
+    color: '#0284c7',
+    chapters: informatiqueSystemesChapters,
   },
   {
     slug: 'francais',
@@ -110,12 +148,30 @@ function conceptPrereqSlugs(subjectSlug: string, conceptSlug: string): string[] 
 function buildLessonBlocks(subjectSlug: string, concept: ConceptDef, chapterName: string) {
   const meta = SUBJECT_REGISTRY_BY_SLUG[subjectSlug];
   if (meta?.pedagogicalMode === 'language') {
-    return buildLanguageSkeletonLesson(concept);
+    return buildLanguageLesson(concept, subjectSlug);
+  }
+  if (meta?.pedagogicalMode === 'chemistry') {
+    return buildChemistryLesson(concept, chapterName);
+  }
+  if (meta?.pedagogicalMode === 'algo_theory') {
+    return buildAlgorithmiqueLesson(concept);
+  }
+  if (meta?.pedagogicalMode === 'systems_theory') {
+    return buildSystemsLesson(concept);
+  }
+  if (meta?.pedagogicalMode === 'programming') {
+    return buildProgrammingLesson(concept);
+  }
+  if (meta?.pedagogicalMode === 'web_lab') {
+    return buildWebLabLesson(concept);
+  }
+  if (meta?.pedagogicalMode === 'database') {
+    return buildDatabaseLesson(concept);
   }
   if (meta?.pedagogicalMode === 'tic_practical') {
-    return buildTicPracticalIntro(concept);
+    return buildProgrammingLesson(concept);
   }
-  if (meta?.family === 'tic') {
+  if (meta?.family === 'tic' || meta?.pedagogicalMode === 'tic_theory') {
     return buildSkeletonLesson(concept);
   }
   return buildConceptLesson(concept, chapterName).map((b) => ({
@@ -123,6 +179,16 @@ function buildLessonBlocks(subjectSlug: string, concept: ConceptDef, chapterName
     sort_order: b.sort_order,
     data: b.data,
   }));
+}
+
+function subjectMetadata(slug: string): Record<string, unknown> {
+  const meta = SUBJECT_REGISTRY_BY_SLUG[slug];
+  if (!meta) return {};
+  return {
+    reference_syntax: meta.referenceSyntax ?? null,
+    practical_syntax: meta.practicalSyntax ?? null,
+    informatique_track: meta.informatiqueTrack ?? null,
+  };
 }
 
 /** Convert curriculum definitions to admin import payload. */
@@ -150,6 +216,7 @@ export function buildCurriculumImportPayload(): ImportPayload {
         supported_exercise_types: meta?.supportedExerciseTypes,
         supported_block_types: meta?.supportedBlockTypes,
         practical_environment: meta?.practicalEnvironment ?? null,
+        metadata: subjectMetadata(subject.slug),
         chapters: subject.chapters.map((chapter, ci) => ({
           slug: chapter.slug,
           name: chapter.name,

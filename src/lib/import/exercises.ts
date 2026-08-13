@@ -168,6 +168,26 @@ export async function importExercisePayload(payload: ImportPayload): Promise<{ e
   return { exercises: exerciseCount || exerciseIdMap.size, collections };
 }
 
+export async function importChimieExercises(): Promise<{ exercises: number }> {
+  const { CHIMIE_EXERCISES } = await import('@/content/chimie-exercises');
+  const exerciseIdMap = new Map<string, string>();
+
+  for (const ex of CHIMIE_EXERCISES) {
+    await importStandaloneExercise(
+      {
+        ...ex,
+        content_status: 'approved',
+        source_type: 'series',
+        is_demo: false,
+        tags: [...(ex.tags ?? []), 'chimie'],
+      } as SeedExercise,
+      exerciseIdMap,
+    );
+  }
+
+  return { exercises: exerciseIdMap.size };
+}
+
 export async function importTicPracticalExercises(): Promise<{ exercises: number }> {
   const exerciseIdMap = new Map<string, string>();
 
