@@ -2,6 +2,9 @@ import { supabase } from '@/lib/supabase';
 import { invalidateConceptTreeCache } from '@/lib/conceptTree';
 import type { ImportPayload } from '@/lib/import/schema';
 import { validateImportPayload } from '@/lib/import/schema';
+import { PLATFORM_SOURCE_ID } from '@/content/stable-id';
+
+const BATCH = 40;
 
 export async function importContent(payload: ImportPayload): Promise<{ subjects: number; exercises: number }> {
   validateImportPayload(payload);
@@ -10,9 +13,12 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
 
   if (payload.source) {
     await supabase.from('sources').upsert({
+      id: PLATFORM_SOURCE_ID,
       name: payload.source.name,
-      type: payload.source.type ?? 'import',
+      type: payload.source.type ?? 'platform',
+      source_type: payload.source.type ?? 'platform',
       is_official: payload.source.is_official ?? false,
+      verification_state: 'verified',
     });
   }
 
@@ -25,7 +31,7 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
           name: sub.name,
           description: sub.description ?? null,
           color: sub.color ?? null,
-          is_demo: sub.is_demo ?? true,
+          is_demo: sub.is_demo ?? false,
           is_active: true,
         },
         { onConflict: 'slug' },
@@ -44,7 +50,8 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
             slug: ch.slug,
             name: ch.name,
             description: ch.description ?? null,
-            is_demo: ch.is_demo ?? true,
+            is_demo: ch.is_demo ?? false,
+            sort_order: ch.sort_order ?? 0,
           },
           { onConflict: 'subject_id,slug' },
         )
@@ -61,7 +68,8 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
               slug: tp.slug,
               name: tp.name,
               description: tp.description ?? null,
-              is_demo: tp.is_demo ?? true,
+              is_demo: tp.is_demo ?? false,
+              sort_order: tp.sort_order ?? 0,
             },
             { onConflict: 'chapter_id,slug' },
           )
@@ -78,7 +86,12 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
                 slug: co.slug,
                 name: co.name,
                 description: co.description ?? null,
-                is_demo: co.is_demo ?? true,
+                is_demo: co.is_demo ?? false,
+                sort_order: co.sort_order ?? 0,
+                recognition_guide: co.recognition_guide ?? null,
+                bac_application: co.bac_application ?? null,
+                source_document: co.source_document ?? null,
+                source_pages: co.source_pages ?? null,
               },
               { onConflict: 'topic_id,slug' },
             )
@@ -93,7 +106,7 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
                 slug: sk.slug,
                 name: sk.name,
                 description: sk.description ?? null,
-                is_demo: true,
+                is_demo: false,
               },
               { onConflict: 'concept_id,slug' },
             );
@@ -109,7 +122,10 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
                   title: les.title,
                   summary: les.summary ?? null,
                   estimated_minutes: les.estimated_minutes ?? 15,
-                  is_demo: les.is_demo ?? true,
+                  is_demo: les.is_demo ?? false,
+                  content_status: les.content_status ?? 'approved',
+                  source_document: les.source_document ?? null,
+                  source_pages: les.source_pages ?? null,
                 },
                 { onConflict: 'concept_id,slug' },
               )
@@ -119,15 +135,18 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
 
             if (les.blocks?.length) {
               await supabase.from('lesson_blocks').delete().eq('lesson_id', lessonRow.id);
-              await supabase.from('lesson_blocks').insert(
-                les.blocks.map((b) => ({
-                  lesson_id: lessonRow.id,
-                  block_type: b.block_type,
-                  sort_order: b.sort_order,
-                  data: b.data,
-                  is_demo: b.is_demo ?? true,
-                })),
-              );
+              const rows = les.blocks.map((b) => ({
+                lesson_id: lessonRow.id,
+                block_type: b.block_type,
+                sort_order: b.sort_order,
+                data: b.data,
+                is_demo: b.is_demo ?? false,
+                content_status: b.content_status ?? 'approved',
+              }));
+              for (let i = 0; i < rows.length; i += BATCH) {
+                const { error: blockErr } = await supabase.from('lesson_blocks').insert(rows.slice(i, i + BATCH));
+                if (blockErr) throw blockErr;
+              }
             }
           }
 
@@ -145,8 +164,17 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
               common_mistakes: ex.common_mistakes ?? [],
               tags: ex.tags ?? [],
               estimated_seconds: ex.estimated_seconds ?? 180,
-              is_demo: ex.is_demo ?? true,
-              bac_status: 'demo',
+              is_demo: ex.is_demo ?? false,
+              content_status: ex.content_status ?? 'unreviewed',
+              source_type: ex.source_type ?? 'unknown',
+              verification_state: ex.verification_state ?? 'unknown',
+              original_title: ex.original_title ?? null,
+              original_url: ex.original_url ?? null,
+              document_page: ex.document_page ?? null,
+              author: ex.author ?? null,
+              source_id: ex.source_id ?? null,
+              source_year: ex.source_year ?? null,
+              bac_status: ex.bac_status ?? null,
             });
             exerciseCount++;
           }
@@ -167,8 +195,15 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
       common_mistakes: ex.common_mistakes ?? [],
       tags: ex.tags ?? [],
       estimated_seconds: ex.estimated_seconds ?? 180,
-      is_demo: ex.is_demo ?? true,
-      bac_status: 'demo',
+      is_demo: ex.is_demo ?? false,
+      content_status: ex.content_status ?? 'unreviewed',
+      source_type: ex.source_type ?? 'unknown',
+      verification_state: ex.verification_state ?? 'unknown',
+      original_title: ex.original_title ?? null,
+      original_url: ex.original_url ?? null,
+      document_page: ex.document_page ?? null,
+      author: ex.author ?? null,
+      bac_status: ex.bac_status ?? null,
     });
     exerciseCount++;
   }
@@ -180,4 +215,9 @@ export async function importContent(payload: ImportPayload): Promise<{ subjects:
 export async function parseAndImport(jsonText: string) {
   const data = JSON.parse(jsonText) as ImportPayload;
   return importContent(data);
+}
+
+export async function importBuiltInCurriculum() {
+  const { buildCurriculumImportPayload } = await import('@/content/curriculum');
+  return importContent(buildCurriculumImportPayload());
 }

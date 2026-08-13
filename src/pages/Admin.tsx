@@ -3,7 +3,7 @@ import { Shield, Users, BookOpen, FileText, BarChart3, Database, Upload, List } 
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 import { supabase } from '@/lib/supabase';
-import { parseAndImport } from '@/lib/import';
+import { parseAndImport, importBuiltInCurriculum } from '@/lib/import';
 import { fetchSubjects, fetchChapters } from '@/lib/data';
 import type { Subject, Chapter } from '@/types';
 import { PageHeader, LoadingState, ErrorState, EmptyState } from '@/components/ui/Feedback';
@@ -34,6 +34,7 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
   const [importText, setImportText] = useState('');
   const [importResult, setImportResult] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [curriculumImporting, setCurriculumImporting] = useState(false);
 
   const loadOverview = async () => {
     const [
@@ -99,6 +100,24 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
       }
     })();
   }, [profile?.role]);
+
+  const handleImportCurriculum = async () => {
+    setCurriculumImporting(true);
+    setImportResult(null);
+    setError(null);
+    try {
+      const result = await importBuiltInCurriculum();
+      setImportResult(
+        `Curriculum officiel importé : ${result.subjects} matière(s), ${result.exercises} exercice(s). Les leçons sont approuvées ; importez des exercices authentiques séparément.`,
+      );
+      await loadOverview();
+      await loadContent();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('admin.importError'));
+    } finally {
+      setCurriculumImporting(false);
+    }
+  };
 
   const handleImport = async () => {
     setImporting(true);
@@ -196,17 +215,16 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
             Aperçu du contenu en base. Utilise l&apos;import JSON pour ajouter des chapitres, leçons et exercices sans modifier le code.
           </p>
           {subjects.length === 0 ? (
-            <EmptyState title="Aucune matière" description="Exécute supabase/seed.sql ou importe du JSON." icon={<Database className="w-6 h-6" />} />
+            <EmptyState title="Aucune matière" description={t('admin.noContentHint')} icon={<Database className="w-6 h-6" />} />
           ) : (
             subjects.map((sub) => (
               <div key={sub.id}>
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="font-semibold text-content">{sub.name}</h3>
-                  {sub.is_demo && <span className="badge-demo">{t('common.demo')}</span>}
                 </div>
                 <ul className="text-sm text-content-muted space-y-1 ml-4">
                   {chapters.filter((c) => c.subject_id === sub.id).map((ch) => (
-                    <li key={ch.id}>· {ch.name} {ch.is_demo && <span className="badge-demo text-[10px]">démo</span>}</li>
+                    <li key={ch.id}>· {ch.name}</li>
                   ))}
                 </ul>
               </div>
@@ -217,6 +235,18 @@ export function AdminPage({ onNavigate }: { onNavigate: (p: string) => void }) {
 
       {tab === 'import' && (
         <div className="card p-5 space-y-4">
+          <div className="rounded-xl border border-primary-200 dark:border-primary-500/30 bg-primary-50/50 dark:bg-primary-500/5 p-4 space-y-3">
+            <h3 className="font-semibold text-content">{t('admin.curriculumImportTitle')}</h3>
+            <p className="text-sm text-content-muted">{t('admin.curriculumImportHelp')}</p>
+            <button
+              onClick={handleImportCurriculum}
+              disabled={curriculumImporting}
+              className="btn-primary"
+            >
+              <Database className="w-4 h-4" />
+              {curriculumImporting ? t('common.loading') : t('admin.curriculumImportButton')}
+            </button>
+          </div>
           <p className="text-sm text-content-muted">{t('admin.importHelp')}</p>
           <textarea
             value={importText}

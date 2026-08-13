@@ -9,7 +9,11 @@ interface AuthContextValue {
   profile: Profile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string, displayName: string) => Promise<{ error: string | null }>;
+  signUp: (
+    email: string,
+    password: string,
+    displayName: string
+  ) => Promise<{ error: string | null; needsEmailConfirmation?: boolean }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -69,7 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
+    if (!error) return { error: null };
+    const msg = error.message.toLowerCase();
+    if (msg.includes('email not confirmed')) return { error: 'email_not_confirmed' };
+    if (msg.includes('invalid login credentials')) return { error: 'invalid_credentials' };
+    return { error: error.message };
   };
 
   const signUp = async (email: string, password: string, displayName: string) => {
@@ -78,11 +86,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: { data: { display_name: displayName } },
     });
-    if (error) return { error: error.message };
-    // If email confirmation is off, a session is returned immediately.
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (error.status === 429 || msg.includes('rate')) return { error: 'rate_limited' };
+      if (msg.includes('already registered') || msg.includes('already been registered')) {
+        return { error: 'user_exists' };
+      }
+      return { error: error.message };
+    }
     if (data.session) {
-      // Profile is auto-created by trigger; load it.
       await loadProfile(data.user!.id);
+      return { error: null };
+    }
+    if (data.user) {
+      return { error: null, needsEmailConfirmation: true };
     }
     return { error: null };
   };

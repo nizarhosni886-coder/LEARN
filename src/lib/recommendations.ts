@@ -87,16 +87,28 @@ export function generateTodayPlan(input: RecommendationInput): TodayTask[] {
     });
   }
 
-  const demoExam = input.demoExams.find((e) => e.is_demo) ?? input.demoExams[0];
-  if (demoExam) {
+  const officialExam = input.demoExams.find((e) => !e.is_demo && e.content_status === 'approved');
+  if (officialExam) {
     tasks.push({
-      title: 'Défi BAC (démo)',
-      subject: 'Examen',
-      estimatedTime: `${demoExam.time_limit_minutes ?? 30} min`,
+      title: officialExam.title,
+      subject: 'Examen BAC',
+      estimatedTime: `${officialExam.time_limit_minutes ?? 30} min`,
       difficulty: 'Difficile',
-      reason: 'Entraînement en conditions d\'examen — contenu démo, non officiel.',
+      reason: 'Entraînement en conditions d\'examen — sujet authentique approuvé.',
       type: 'challenge',
-      action: `/exams/${demoExam.id}/exam`,
+      action: `/exams/${officialExam.id}/exam`,
+    });
+  }
+
+  if (tasks.length === 0) {
+    tasks.push({
+      title: 'Commencer — Mathématiques, Suites réelles',
+      subject: 'Mathématiques',
+      estimatedTime: '20 min',
+      difficulty: 'Facile',
+      reason: 'Parcours recommandé pour débuter la préparation BAC.',
+      type: 'learn',
+      action: '/learn',
     });
   }
 

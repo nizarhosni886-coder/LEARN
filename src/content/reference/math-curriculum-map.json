@@ -1,0 +1,459 @@
+{
+  "sourceDocument": {
+    "id": "manual-math-4si-cnp",
+    "title": "Mathématiques — 4ème année SI",
+    "authors": [
+      "Mahfoudh BRAHIM",
+      "Mohamed Nacer SOUIBKI",
+      "Mounir BEN MANSOUR",
+      "Mohamed DGA"
+    ],
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 304,
+    "fileName": "Officel Math book.pdf"
+  },
+  "chapters": [
+    {
+      "slug": "suites-reelles",
+      "name": "SUITES RÉELLES",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 26,
+      "manualPageEnd": 46,
+      "pdfPageStart": 3,
+      "pdfPageEnd": 26,
+      "sections": [
+        {
+          "name": "Généralités Activité",
+          "sourcePages": "p. PDF 3"
+        },
+        {
+          "name": "Généralités II",
+          "sourcePages": "p. PDF 3"
+        },
+        {
+          "name": "Suites et fonctions",
+          "sourcePages": "p. PDF 3"
+        },
+        {
+          "name": "Convergence de suites monotones IV",
+          "sourcePages": "p. PDF 5"
+        },
+        {
+          "name": "Opérations sur les limites",
+          "sourcePages": "p. PDF 11"
+        },
+        {
+          "name": "Suites et fonctions En déduire",
+          "sourcePages": "p. PDF 15"
+        },
+        {
+          "name": "Généralités sur les fonctions",
+          "sourcePages": "p. PDF 26"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Propriété",
+        "Activité d+",
+        "Remarque?",
+        "suite arithmétique",
+        "suite géométrique",
+        "monotone",
+        "convergent",
+        "limite",
+        "primitive",
+        "continu",
+        "logarithme",
+        "exponentielle"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "limites-fonctions",
+      "name": "LIMITES DE FONCTIONS",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 47,
+      "manualPageEnd": 64,
+      "pdfPageStart": 27,
+      "pdfPageEnd": 47,
+      "sections": [
+        {
+          "name": "Généralités sur les fonctions Activité",
+          "sourcePages": "p. PDF 27"
+        },
+        {
+          "name": "Limite d'une fonction",
+          "sourcePages": "p. PDF 30"
+        },
+        {
+          "name": "Limites et droites asymptotes",
+          "sourcePages": "p. PDF 35"
+        },
+        {
+          "name": "Limites par comparaison",
+          "sourcePages": "p. PDF 38"
+        },
+        {
+          "name": "Activité",
+          "sourcePages": "p. PDF 38"
+        },
+        {
+          "name": "Continuité d'une fonction II",
+          "sourcePages": "p. PDF 47"
+        },
+        {
+          "name": "Image d'un intervalle par une fonction continue IV",
+          "sourcePages": "p. PDF 47"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Activité d+",
+        "Remarque?",
+        "monotone",
+        "limite",
+        "continu"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "continuite",
+      "name": "CONTINUITÉ",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 65,
+      "manualPageEnd": 86,
+      "pdfPageStart": 48,
+      "pdfPageEnd": 65,
+      "sections": [
+        {
+          "name": "Image d'un intervalle par une fonction continue",
+          "sourcePages": "p. PDF 52"
+        },
+        {
+          "name": "Fonction réciproque d'une fonction continue et strictement m",
+          "sourcePages": "p. PDF 55"
+        },
+        {
+          "name": "Dérivabilité - Rappels II",
+          "sourcePages": "p. PDF 65"
+        },
+        {
+          "name": "Théorème des accroissements finis IV",
+          "sourcePages": "p. PDF 65"
+        },
+        {
+          "name": "Primitives Gottfried Wilhelm Leibniz",
+          "sourcePages": "p. PDF 65"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Activité d+",
+        "Remarque?",
+        "monotone",
+        "limite",
+        "dérivée",
+        "primitive",
+        "continu"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "derivation-primitives",
+      "name": "DÉRIVATION – PRIMITIVES",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 87,
+      "manualPageEnd": 108,
+      "pdfPageStart": 66,
+      "pdfPageEnd": 87,
+      "sections": [
+        {
+          "name": "Dérivabilité - Rappels IR IR IR IR IR IR IR x x IR A Activit",
+          "sourcePages": "p. PDF 66"
+        },
+        {
+          "name": "Fonction dérivée - Opérations sur les fonctions dérivab l es",
+          "sourcePages": "p. PDF 68"
+        },
+        {
+          "name": "Théorème des accroissements finis Activité",
+          "sourcePages": "p. PDF 72"
+        },
+        {
+          "name": "Dérivée seconde - Point d'inflexion Soit f une fonction déri",
+          "sourcePages": "p. PDF 74"
+        },
+        {
+          "name": "Primitives",
+          "sourcePages": "p. PDF 75"
+        },
+        {
+          "name": "Généralités II",
+          "sourcePages": "p. PDF 87"
+        },
+        {
+          "name": "Exemples de fonctions de type Jean-Baptiste Fourier",
+          "sourcePages": "p. PDF 87"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Activité d+",
+        "Remarque?",
+        "limite",
+        "dérivée",
+        "primitive",
+        "continu"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "etude-de-fonctions",
+      "name": "ÉTUDE DE FONCTIONS",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 109,
+      "manualPageEnd": 130,
+      "pdfPageStart": 88,
+      "pdfPageEnd": 109,
+      "sections": [
+        {
+          "name": "Généralités",
+          "sourcePages": "p. PDF 88"
+        },
+        {
+          "name": "Exemples de fonctions rationnelles",
+          "sourcePages": "p. PDF 93"
+        },
+        {
+          "name": "Exemples de fonctions de type Exemple",
+          "sourcePages": "p. PDF 96"
+        },
+        {
+          "name": "Etudier la position de C f par rapport à T",
+          "sourcePages": "p. PDF 106"
+        },
+        {
+          "name": "Définition et propriétés",
+          "sourcePages": "p. PDF 109"
+        },
+        {
+          "name": "Etude d'exemples de fonctions de type VI",
+          "sourcePages": "p. PDF 109"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Propriété",
+        "Activité d+",
+        "limite",
+        "dérivée",
+        "logarithme"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "logarithme-neperien",
+      "name": "LOGARITHME NÉPÉRIEN",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 131,
+      "manualPageEnd": 163,
+      "pdfPageStart": 110,
+      "pdfPageEnd": 131,
+      "sections": [
+        {
+          "name": "Définition et propriétés",
+          "sourcePages": "p. PDF 110"
+        },
+        {
+          "name": "Encadrement de ln",
+          "sourcePages": "p. PDF 112"
+        },
+        {
+          "name": "Etude de la fonction logarithme népérien Activité",
+          "sourcePages": "p. PDF 113"
+        },
+        {
+          "name": "Calculs de limites",
+          "sourcePages": "p. PDF 115"
+        },
+        {
+          "name": "Etude d",
+          "sourcePages": "p. PDF 116"
+        },
+        {
+          "name": "Fonction logarithme décimal",
+          "sourcePages": "p. PDF 120"
+        },
+        {
+          "name": "Fonction exponentielle II",
+          "sourcePages": "p. PDF 131"
+        },
+        {
+          "name": "Étude de fonctions du type EULER Leonard",
+          "sourcePages": "p. PDF 131"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Propriété",
+        "Activité d+",
+        "Remarque?",
+        "suite géométrique",
+        "monotone",
+        "convergent",
+        "limite",
+        "dérivée",
+        "primitive",
+        "continu",
+        "logarithme",
+        "exponentielle"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "fonctions-exponentielles",
+      "name": "FONCTIONS EXPONENTIELLES",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 164,
+      "manualPageEnd": 188,
+      "pdfPageStart": 132,
+      "pdfPageEnd": 149,
+      "sections": [
+        {
+          "name": "Fonction exponentielle",
+          "sourcePages": "p. PDF 132"
+        },
+        {
+          "name": "Etude de la fonction exponentielle Activité",
+          "sourcePages": "p. PDF 133"
+        },
+        {
+          "name": "Puissance rationnelle d'un réel positif",
+          "sourcePages": "p. PDF 135"
+        },
+        {
+          "name": "Fonction exponentielle de base a",
+          "sourcePages": "p. PDF 137"
+        },
+        {
+          "name": "Etude de fonctions du type x e u",
+          "sourcePages": "p. PDF 138"
+        },
+        {
+          "name": "Intégrale d",
+          "sourcePages": "p. PDF 149"
+        },
+        {
+          "name": "Calcul d",
+          "sourcePages": "p. PDF 149"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Propriété",
+        "Activité d+",
+        "Remarque?",
+        "limite",
+        "dérivée",
+        "primitive",
+        "logarithme",
+        "exponentielle",
+        "intégrale"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "calcul-integral",
+      "name": "CALCUL INTÉGRAL",
+      "sourceDocument": "Manuel officiel — Mathématiques 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 189,
+      "manualPageEnd": null,
+      "pdfPageStart": 150,
+      "pdfPageEnd": 304,
+      "sections": [
+        {
+          "name": "Intégrale d",
+          "sourcePages": "p. PDF 150"
+        },
+        {
+          "name": "Intégrales et inégalités Activité",
+          "sourcePages": "p. PDF 152"
+        },
+        {
+          "name": "Calculs d",
+          "sourcePages": "p. PDF 154"
+        },
+        {
+          "name": "Préciser les limites de f aux bornes de I",
+          "sourcePages": "p. PDF 161"
+        },
+        {
+          "name": "Divisibilité dans II",
+          "sourcePages": "p. PDF 164"
+        },
+        {
+          "name": "Théorème de Bézout VI",
+          "sourcePages": "p. PDF 164"
+        },
+        {
+          "name": "Application",
+          "sourcePages": "p. PDF 164"
+        },
+        {
+          "name": "Divisibilité dans Activité",
+          "sourcePages": "p. PDF 165"
+        },
+        {
+          "name": "Division euclidienne Activité",
+          "sourcePages": "p. PDF 167"
+        },
+        {
+          "name": "Congruences Activités de découverte",
+          "sourcePages": "p. PDF 168"
+        },
+        {
+          "name": "PGCD et PPCM de deux entiers",
+          "sourcePages": "p. PDF 172"
+        },
+        {
+          "name": "Théorème de Bézout Activité",
+          "sourcePages": "p. PDF 174"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Théorème",
+        "Propriété",
+        "Activité d+",
+        "Remarque?",
+        "convergent",
+        "limite",
+        "primitive",
+        "continu",
+        "logarithme",
+        "exponentielle",
+        "intégrale"
+      ],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T11:06:15.893Z",
+  "gapAnalysis": {
+    "existingSlugs": {},
+    "gaps": [
+      {
+        "chapter": "suites-reelles",
+        "type": "missing_concept",
+        "item": "Suites et fonctions (lien limite suite / limite fonction)",
+        "sourcePages": "Manuel p. 26–46"
+      }
+    ],
+    "appTopicCount": 3,
+    "pdfSectionCount": 7
+  }
+}

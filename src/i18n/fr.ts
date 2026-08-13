@@ -27,6 +27,17 @@ export const fr = {
     displayName: 'Nom affiché',
     createAccount: 'Créer un compte',
     welcome: 'Votre plateforme personnelle de préparation au BAC',
+    signInButton: 'Se connecter',
+    signUpButton: 'Créer le compte',
+    demoNote: 'Contenu démo pour les leçons et exercices — aucun sujet officiel du BAC.',
+    checkEmail:
+      'Compte créé. Vérifiez votre boîte mail (et les spams) pour confirmer votre adresse, puis connectez-vous.',
+    emailNotConfirmed:
+      'E-mail non confirmé. Ouvrez le lien reçu par mail, ou désactivez la confirmation e-mail dans Supabase pour le développement.',
+    invalidCredentials: 'E-mail ou mot de passe incorrect.',
+    rateLimited:
+      'Trop de tentatives. Attendez une minute, puis connectez-vous avec le même compte (inscription déjà faite).',
+    userExists: 'Un compte existe déjà avec cet e-mail. Utilisez Connexion.',
   },
   common: {
     demo: 'Démo',
@@ -104,6 +115,8 @@ export const fr = {
   learn: {
     title: 'Apprendre',
     subtitle: 'Parcours le programme et commence une leçon.',
+    noSubjects: 'Aucune matière disponible',
+    noSubjectsDesc: 'Le curriculum officiel n\'est pas encore chargé. Un administrateur doit importer le curriculum depuis Admin → Import.',
     noChapters: 'Aucun chapitre',
     noChaptersDesc: 'Le contenu de cette matière apparaîtra ici.',
     markComplete: 'Marquer comme terminée',
@@ -256,9 +269,14 @@ export const fr = {
     lessons: 'Leçons',
     exercises: 'Exercices',
     exams: 'Examens',
-    importHelp: 'Colle un fichier JSON conforme au schéma d\'import BAC Master. Tout le contenu importé peut être marqué is_demo.',
+    importHelp: 'Importe des exercices authentiques (JSON). Les exercices arrivent en statut « non revu » jusqu\'à approbation.',
     importSuccess: 'Import réussi',
     importError: 'Erreur d\'import',
+    curriculumImportTitle: 'Curriculum officiel Math + Physique',
+    curriculumImportHelp:
+      'Installe les 8 chapitres de Mathématiques et les 13 chapitres de Physique avec leçons interactives approuvées. Supprime d\'abord l\'ancien contenu démo si nécessaire.',
+    curriculumImportButton: 'Importer le curriculum BAC Master',
+    noContentHint: 'Utilise « Importer le curriculum BAC Master » dans l\'onglet Import.',
   },
   achievements: {
     first_lesson: { title: 'Première leçon', desc: 'Tu as terminé ta première leçon.' },
@@ -266,7 +284,7 @@ export const fr = {
     streak_3: { title: 'Série de 3 jours', desc: 'Tu as étudié 3 jours d\'affilée.' },
     streak_7: { title: 'Série de 7 jours', desc: 'Une semaine d\'étude consécutive !' },
     ten_correct: { title: '10 bonnes réponses', desc: 'Tu as cumulé 10 réponses correctes.' },
-    exam_complete: { title: 'Premier examen', desc: 'Tu as terminé un examen BAC démo.' },
+    exam_complete: { title: 'Premier examen', desc: 'Tu as terminé un examen BAC.' },
   },
 } as const;
 

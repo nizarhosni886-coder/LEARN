@@ -11,18 +11,42 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const authErrorMessage = (code: string) => {
+    switch (code) {
+      case 'email_not_confirmed':
+        return t('auth.emailNotConfirmed');
+      case 'invalid_credentials':
+        return t('auth.invalidCredentials');
+      case 'rate_limited':
+        return t('auth.rateLimited');
+      case 'user_exists':
+        return t('auth.userExists');
+      default:
+        return code;
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setLoading(true);
     const result =
       mode === 'signin'
         ? await signIn(email, password)
         : await signUp(email, password, displayName || t('dashboard.student'));
     setLoading(false);
-    if (result.error) setError(result.error);
+    if (result.error) {
+      setError(authErrorMessage(result.error));
+      return;
+    }
+    if ('needsEmailConfirmation' in result && result.needsEmailConfirmation) {
+      setInfo(t('auth.checkEmail'));
+      setMode('signin');
+    }
   };
 
   return (
@@ -40,7 +64,11 @@ export function AuthScreen() {
           <div className="flex gap-1 p-1 rounded-xl bg-surface-muted mb-6">
             <button
               type="button"
-              onClick={() => setMode('signin')}
+              onClick={() => {
+                setMode('signin');
+                setError(null);
+                setInfo(null);
+              }}
               className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
                 mode === 'signin'
                   ? 'bg-surface text-content shadow-sm'
@@ -51,7 +79,11 @@ export function AuthScreen() {
             </button>
             <button
               type="button"
-              onClick={() => setMode('signup')}
+              onClick={() => {
+                setMode('signup');
+                setError(null);
+                setInfo(null);
+              }}
               className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
                 mode === 'signup'
                   ? 'bg-surface text-content shadow-sm'
@@ -66,7 +98,7 @@ export function AuthScreen() {
             {mode === 'signup' && (
               <div>
                 <label className="block text-sm font-medium text-content mb-1.5">
-                  Display name
+                  {t('auth.displayName')}
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle" />
@@ -82,7 +114,7 @@ export function AuthScreen() {
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-content mb-1.5">Email</label>
+              <label className="block text-sm font-medium text-content mb-1.5">{t('auth.email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle" />
                 <input
@@ -96,7 +128,7 @@ export function AuthScreen() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-content mb-1.5">Password</label>
+              <label className="block text-sm font-medium text-content mb-1.5">{t('auth.password')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-subtle" />
                 <input
@@ -111,6 +143,12 @@ export function AuthScreen() {
               </div>
             </div>
 
+            {info && (
+              <div className="rounded-xl bg-primary-50 dark:bg-primary-500/10 border border-primary-200 dark:border-primary-500/20 px-4 py-3 text-sm text-primary-800 dark:text-primary-300">
+                {info}
+              </div>
+            )}
+
             {error && (
               <div className="rounded-xl bg-error-50 dark:bg-error-500/10 border border-error-200 dark:border-error-500/20 px-4 py-3 text-sm text-error-700 dark:text-error-400">
                 {error}
@@ -121,16 +159,14 @@ export function AuthScreen() {
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : mode === 'signin' ? (
-                'Sign In'
+                t('auth.signInButton')
               ) : (
-                'Create Account'
+                t('auth.signUpButton')
               )}
             </button>
           </form>
 
-          <p className="text-xs text-content-subtle text-center mt-6">
-            Demo content is used for lessons and exercises — no official BAC material.
-          </p>
+          <p className="text-xs text-content-subtle text-center mt-6">{t('auth.demoNote')}</p>
         </div>
       </div>
     </div>

@@ -18,8 +18,52 @@ function ExplanationBlock({ data }: { data: Record<string, unknown> }) {
 
 function FormulaBlock({ data }: { data: Record<string, unknown> }) {
   return (
-    <div className="rounded-xl bg-surface-muted px-5 py-4 my-3">
+    <div className="rounded-xl bg-surface-muted px-5 py-4 my-3 space-y-2">
       <div className="font-mono text-base text-content text-center"><MathText block>{data.text as string}</MathText></div>
+      {Boolean(data.meaning) && <p className="text-sm text-content-muted"><strong>Signification :</strong> <MathText>{String(data.meaning)}</MathText></p>}
+      {Boolean(data.variables) && <p className="text-sm text-content-muted"><strong>Variables :</strong> <MathText>{String(data.variables)}</MathText></p>}
+      {Boolean(data.conditions) && <p className="text-sm text-content-muted"><strong>Conditions :</strong> <MathText>{String(data.conditions)}</MathText></p>}
+      {Boolean(data.manipulation) && <p className="text-sm text-content-muted"><strong>Utilisation :</strong> <MathText>{String(data.manipulation)}</MathText></p>}
+    </div>
+  );
+}
+
+function CommonMistakesBlock({ data }: { data: Record<string, unknown> }) {
+  const mistakes = data.mistakes as string[];
+  return (
+    <div className="card p-5 my-4 border-l-4 border-warning-500">
+      <h4 className="font-semibold text-content mb-2">Erreurs fréquentes</h4>
+      <ul className="space-y-1 text-sm text-content-muted">
+        {mistakes.map((m, i) => (
+          <li key={i} className="flex gap-2"><span className="text-warning-500">⚠</span><MathText>{m}</MathText></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RecognitionGuideBlock({ data }: { data: Record<string, unknown> }) {
+  return (
+    <div className="card p-5 my-4 border-l-4 border-primary-500">
+      <h4 className="font-semibold text-content mb-2">Comment reconnaître ce type de question ?</h4>
+      <p className="text-sm text-content-muted mb-3"><MathText>{data.recognition as string}</MathText></p>
+      {Boolean(data.bacApplication) && (
+        <>
+          <h4 className="font-semibold text-content mb-1 text-sm">Application au BAC</h4>
+          <p className="text-sm text-content-muted"><MathText>{data.bacApplication as string}</MathText></p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SourceReferenceBlock({ data }: { data: Record<string, unknown> }) {
+  return (
+    <div className="rounded-xl border border-border bg-surface-muted/50 px-4 py-3 my-4 text-xs text-content-muted">
+      <p className="font-medium text-content mb-1">Référence curriculum</p>
+      <p>{data.document as string}</p>
+      <p>{data.pages as string}</p>
+      {Boolean(data.note) && <p className="mt-1 italic">{data.note as string}</p>}
     </div>
   );
 }
@@ -301,6 +345,12 @@ export function LessonRenderer({
             return <QuestionBlock key={block.id} data={block.data} conceptId={conceptId} />;
           case 'checkpoint':
             return <QuestionBlock key={block.id} data={block.data} isCheckpoint conceptId={conceptId} />;
+          case 'common_mistakes':
+            return <CommonMistakesBlock key={block.id} data={block.data} />;
+          case 'recognition_guide':
+            return <RecognitionGuideBlock key={block.id} data={block.data} />;
+          case 'source_reference':
+            return <SourceReferenceBlock key={block.id} data={block.data} />;
           default:
             return null;
         }

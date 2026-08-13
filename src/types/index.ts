@@ -2,6 +2,34 @@
 
 export type Role = 'student' | 'admin';
 
+export type ContentStatus = 'draft' | 'pending_review' | 'approved' | 'archived';
+export type ExerciseContentStatus = 'unreviewed' | 'reviewed' | 'approved' | 'rejected' | 'archived';
+export type ExerciseSourceType =
+  | 'unknown'
+  | 'lycee'
+  | 'devoir_controle'
+  | 'devoir_synthese'
+  | 'bac'
+  | 'platform_generated'
+  | 'teacher'
+  | 'series';
+
+export interface Source {
+  id: string;
+  name: string;
+  type: string;
+  year: number | null;
+  url: string | null;
+  is_official: boolean;
+  author: string | null;
+  source_type: string | null;
+  license: string | null;
+  verification_state: string;
+  document_ref: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
 export interface Profile {
   id: string;
   display_name: string;
@@ -78,6 +106,9 @@ export interface Lesson {
   sort_order: number;
   estimated_minutes: number;
   is_demo: boolean;
+  content_status?: ContentStatus;
+  source_document?: string | null;
+  source_pages?: string | null;
 }
 
 export type BlockType =
@@ -91,7 +122,10 @@ export type BlockType =
   | 'question'
   | 'prediction'
   | 'summary'
-  | 'checkpoint';
+  | 'checkpoint'
+  | 'common_mistakes'
+  | 'recognition_guide'
+  | 'source_reference';
 
 export interface LessonBlock {
   id: string;
@@ -130,6 +164,13 @@ export interface Exercise {
   hints: string[];
   common_mistakes: string[];
   is_demo: boolean;
+  content_status?: ExerciseContentStatus;
+  source_type?: ExerciseSourceType | string | null;
+  verification_state?: string | null;
+  original_title?: string | null;
+  original_url?: string | null;
+  document_page?: string | null;
+  author?: string | null;
 }
 
 export interface LessonProgress {
@@ -268,6 +309,7 @@ export interface ExamSet {
   instructions: string | null;
   source_id: string | null;
   is_demo: boolean;
+  content_status?: ContentStatus;
 }
 
 export interface ExamSection {

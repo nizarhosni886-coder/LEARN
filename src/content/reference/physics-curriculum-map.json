@@ -1,0 +1,392 @@
+{
+  "sourceDocument": {
+    "id": "manual-physics-4si-cnp",
+    "title": "Physique — 4ème année SI",
+    "authors": [
+      "Abdelhamid BAATOUT"
+    ],
+    "publisher": "Centre National Pédagogique — Tunisie",
+    "totalPdfPages": 399,
+    "fileName": "physicsbook.pdf"
+  },
+  "chapters": [
+    {
+      "slug": "condensateur-dipole-rc",
+      "name": "LE CONDENSATEUR — LE DIPÔLE RC",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 11,
+      "manualPageEnd": 42,
+      "pdfPageStart": 11,
+      "pdfPageEnd": 42,
+      "sections": [
+        {
+          "name": "La charge q étant proportionnelle à la durée t",
+          "sourcePages": "p. PDF 16"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "onde",
+        "impédance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "bobine-dipole-rl",
+      "name": "LA BOBINE — LE DIPÔLE RL",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 43,
+      "manualPageEnd": 78,
+      "pdfPageStart": 43,
+      "pdfPageEnd": 78,
+      "sections": [
+        {
+          "name": "Or R o I",
+          "sourcePages": "p. PDF 58"
+        },
+        {
+          "name": "Alors",
+          "sourcePages": "p. PDF 58"
+        },
+        {
+          "name": "- montrer que la durée t est proportionnelle à L",
+          "sourcePages": "p. PDF 65"
+        },
+        {
+          "name": "A l'aide d'un oscilloscope à mémoire",
+          "sourcePages": "p. PDF 74"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "onde",
+        "CAN|CNA"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "oscillations-electriques-libres",
+      "name": "OSCILLATIONS ÉLECTRIQUES LIBRES",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 79,
+      "manualPageEnd": 110,
+      "pdfPageStart": 79,
+      "pdfPageEnd": 110,
+      "sections": [],
+      "keyTerms": [
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "onde",
+        "CAN|CNA"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "oscillations-electriques-entretenues",
+      "name": "OSCILLATIONS ÉLECTRIQUES ENTRETENUES",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 111,
+      "manualPageEnd": 130,
+      "pdfPageStart": 111,
+      "pdfPageEnd": 130,
+      "sections": [],
+      "keyTerms": [
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "onde",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "oscillations-forcees-sinusoidal",
+      "name": "OSCILLATIONS FORCÉES EN RÉGIME SINUSOÏDAL",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 131,
+      "manualPageEnd": 158,
+      "pdfPageStart": 131,
+      "pdfPageEnd": 158,
+      "sections": [
+        {
+          "name": "En faisant varier la fréquence N des excitations",
+          "sourcePages": "p. PDF 135"
+        },
+        {
+          "name": "Si la valeur de Bobine",
+          "sourcePages": "p. PDF 141"
+        },
+        {
+          "name": "Donc",
+          "sourcePages": "p. PDF 148"
+        },
+        {
+          "name": "D' Rom Rom",
+          "sourcePages": "p. PDF 148"
+        },
+        {
+          "name": "On a ainsi",
+          "sourcePages": "p. PDF 149"
+        },
+        {
+          "name": "Les valeurs de la fréquence N o de réso- nance d",
+          "sourcePages": "p. PDF 151"
+        },
+        {
+          "name": "Déterminer la valeur de C",
+          "sourcePages": "p. PDF 155"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "filtre",
+        "onde",
+        "CAN|CNA",
+        "impédance",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "generalites-filtres",
+      "name": "GÉNÉRALITÉS SUR LES FILTRES",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 159,
+      "manualPageEnd": 174,
+      "pdfPageStart": 159,
+      "pdfPageEnd": 174,
+      "sections": [
+        {
+          "name": "On a donc",
+          "sourcePages": "p. PDF 168"
+        },
+        {
+          "name": "Pour chacune des courbes suivantes",
+          "sourcePages": "p. PDF 170"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "filtre",
+        "onde",
+        "impédance",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "exemples-filtres",
+      "name": "EXEMPLES DE FILTRES",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 175,
+      "manualPageEnd": 220,
+      "pdfPageStart": 175,
+      "pdfPageEnd": 220,
+      "sections": [],
+      "keyTerms": [
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "filtre",
+        "onde",
+        "modulation",
+        "CAN|CNA",
+        "impédance",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "production-signaux-non-sinusoidaux",
+      "name": "PRODUCTION DE SIGNAUX NON SINUSOÏDAUX",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 221,
+      "manualPageEnd": 248,
+      "pdfPageStart": 221,
+      "pdfPageEnd": 248,
+      "sections": [
+        {
+          "name": "Donc",
+          "sourcePages": "p. PDF 238"
+        },
+        {
+          "name": "- juste après le basculement",
+          "sourcePages": "p. PDF 239"
+        },
+        {
+          "name": "PS N b b",
+          "sourcePages": "p. PDF 239"
+        },
+        {
+          "name": "Quelles sont les valeurs U",
+          "sourcePages": "p. PDF 242"
+        },
+        {
+          "name": "Chacune des diodes D",
+          "sourcePages": "p. PDF 242"
+        }
+      ],
+      "keyTerms": [
+        "Manipulation",
+        "condensateur",
+        "oscillation",
+        "onde",
+        "CAN|CNA"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "conversion-signaux",
+      "name": "CONVERSION DE SIGNAUX",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 249,
+      "manualPageEnd": 282,
+      "pdfPageStart": 249,
+      "pdfPageEnd": 282,
+      "sections": [
+        {
+          "name": "La ten- sion de référence est assurée par une alimentation s",
+          "sourcePages": "p. PDF 259"
+        },
+        {
+          "name": "Dans le cas du montage étudié",
+          "sourcePages": "p. PDF 267"
+        },
+        {
+          "name": "Chacune des entrées d'un C",
+          "sourcePages": "p. PDF 267"
+        },
+        {
+          "name": "E représente la tension de référence du conver- tisseur et e",
+          "sourcePages": "p. PDF 268"
+        },
+        {
+          "name": "Les variables logiques a j commandent les inter- rupteurs k",
+          "sourcePages": "p. PDF 268"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "onde",
+        "CAN|CNA"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "ondes-mecaniques-progressives",
+      "name": "ONDES MÉCANIQUES PROGRESSIVES",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 283,
+      "manualPageEnd": 308,
+      "pdfPageStart": 283,
+      "pdfPageEnd": 308,
+      "sections": [],
+      "keyTerms": [
+        "Manipulation",
+        "oscillation",
+        "onde",
+        "CAN|CNA"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "interactions-onde-matiere",
+      "name": "INTERACTIONS ONDE-MATIÈRE",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 309,
+      "manualPageEnd": 348,
+      "pdfPageStart": 309,
+      "pdfPageEnd": 348,
+      "sections": [],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "bobine",
+        "filtre",
+        "onde",
+        "modulation",
+        "CAN|CNA",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "transmission-signaux",
+      "name": "GÉNÉRALITÉS SUR LA TRANSMISSION DES SIGNAUX",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 349,
+      "manualPageEnd": 365,
+      "pdfPageStart": 349,
+      "pdfPageEnd": 365,
+      "sections": [],
+      "keyTerms": [
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "filtre",
+        "onde",
+        "modulation",
+        "CAN|CNA",
+        "résonance"
+      ],
+      "extractionNotes": []
+    },
+    {
+      "slug": "modulation-demodulation",
+      "name": "MODULATION ET DÉMODULATION DES SIGNAUX",
+      "sourceDocument": "Manuel officiel — Physique 4ème SI (CNP, Tunisie)",
+      "manualPageStart": 366,
+      "manualPageEnd": null,
+      "pdfPageStart": 366,
+      "pdfPageEnd": 399,
+      "sections": [
+        {
+          "name": "Ce spectre montre alors que le signal de sortie u S est comp",
+          "sourcePages": "p. PDF 368"
+        },
+        {
+          "name": "a- la courbe a est celle de la porteuse",
+          "sourcePages": "p. PDF 382"
+        },
+        {
+          "name": "Le condensateur est complètment chargé",
+          "sourcePages": "p. PDF 392"
+        }
+      ],
+      "keyTerms": [
+        "Définition?",
+        "Manipulation",
+        "condensateur",
+        "bobine",
+        "oscillation",
+        "filtre",
+        "onde",
+        "modulation",
+        "CAN|CNA",
+        "résonance"
+      ],
+      "extractionNotes": []
+    }
+  ],
+  "generatedAt": "2026-08-13T11:06:15.903Z"
+}

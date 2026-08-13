@@ -21,3 +21,9 @@ dist-ssr
 *.sln
 *.sw?
 .env
+*.pdf
+content/pdf-extract/
+content/curriculum-export.json
+.seed-tmp/
+supabase/seed_batches/
+supabase/seed_curriculum_generated.sql

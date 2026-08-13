@@ -54,6 +54,19 @@ export function ExerciseRunner({
   const parts = (exercise.config?.parts as PartConfig[] | undefined) ?? [];
   const isMultiPart = exercise.question_type === 'multi_part' && parts.length > 0;
 
+  const sourceLabel =
+    exercise.source_type === 'platform_generated'
+      ? 'Exercice généré par la plateforme'
+      : exercise.source_type === 'bac'
+        ? 'BAC'
+        : exercise.source_type === 'lycee'
+          ? 'Lycée / série'
+          : exercise.source_type === 'devoir_controle'
+            ? 'Devoir de contrôle'
+            : exercise.source_type === 'devoir_synthese'
+              ? 'Devoir de synthèse'
+              : null;
+
   const evaluate = (): { correct: boolean; explanation?: string } => {
     if (isMultiPart) {
       let allCorrect = true;
@@ -150,7 +163,7 @@ export function ExerciseRunner({
 
         <div className="flex items-center gap-2 mb-4">
           <DifficultyDots level={exercise.difficulty} />
-          {exercise.is_demo && <span className="badge-demo">{t('common.demo')}</span>}
+          {sourceLabel && <span className="badge text-[10px]">{sourceLabel}</span>}
           <span className="text-xs text-content-subtle ml-auto">{exercise.estimated_seconds}s</span>
         </div>
 

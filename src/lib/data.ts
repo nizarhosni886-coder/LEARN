@@ -49,7 +49,13 @@ export async function fetchLessonBlocks(lessonId: string): Promise<LessonBlock[]
 }
 
 export async function fetchExercisesByConcept(conceptId: string): Promise<Exercise[]> {
-  const { data, error } = await supabase.from('exercises').select('*').eq('concept_id', conceptId).order('difficulty');
+  const { data, error } = await supabase
+    .from('exercises')
+    .select('*')
+    .eq('concept_id', conceptId)
+    .eq('content_status', 'approved')
+    .eq('is_demo', false)
+    .order('difficulty');
   if (error) throw error;
   return data as Exercise[];
 }
@@ -62,9 +68,30 @@ export async function fetchExercisesByIds(ids: string[]): Promise<Exercise[]> {
 }
 
 export async function fetchAllExercises(limit = 100): Promise<Exercise[]> {
-  const { data, error } = await supabase.from('exercises').select('*').limit(limit);
+  const { data, error } = await supabase
+    .from('exercises')
+    .select('*')
+    .eq('content_status', 'approved')
+    .eq('is_demo', false)
+    .limit(limit);
   if (error) throw error;
   return data as Exercise[];
+}
+
+export async function fetchExercisesForReview(limit = 50): Promise<Exercise[]> {
+  const { data, error } = await supabase
+    .from('exercises')
+    .select('*')
+    .in('content_status', ['unreviewed', 'reviewed'])
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data as Exercise[];
+}
+
+export async function updateExerciseStatus(id: string, status: string): Promise<void> {
+  const { error } = await supabase.from('exercises').update({ content_status: status }).eq('id', id);
+  if (error) throw error;
 }
 
 export async function fetchConceptById(id: string): Promise<Concept | null> {

@@ -516,14 +516,174 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+// ─── Extended visualizations ─────────────────────────────────────
+
+function SliderControl({
+  label, value, min, max, step, onChange,
+}: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  return (
+    <div>
+      <label className="text-xs text-content-muted block mb-1">{label}: {value}</label>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full" />
+    </div>
+  );
+}
+
+function SequenceTermsGraph({ config }: { config: GraphConfig }) {
+  const nMax = ((config as GraphConfig & { nMax?: number }).nMax) ?? 12;
+  const [nMaxVal, setNMaxVal] = useState(nMax);
+  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    const vp: Viewport = { xMin: -0.5, xMax: nMaxVal + 0.5, yMin: -0.2, yMax: 1.2 };
+    drawGrid(ctx, w, h, vp);
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    for (let n = 0; n <= nMaxVal; n++) {
+      const un = 1 / (n + 1);
+      const p = toScreen({ x: n, y: un }, vp, w, h);
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#94a3b8';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    const y0 = toScreen({ x: 0, y: 0 }, vp, w, h);
+    const y1 = toScreen({ x: nMaxVal, y: 0 }, vp, w, h);
+    ctx.moveTo(y0.x, y0.y);
+    ctx.lineTo(y1.x, y1.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const ref = useCanvas(draw);
+  return (
+    <div className="space-y-3">
+      <canvas ref={ref} className="w-full rounded-xl bg-surface border" style={{ height: 280, borderColor: 'var(--border)' }} />
+      <SliderControl label="Nombre de termes" value={nMaxVal} min={5} max={20} step={1} onChange={setNMaxVal} />
+    </div>
+  );
+}
+
+function ParametricGraph({ config, fn, yLabel }: { config: GraphConfig; fn: (x: number, params: Record<string, number>) => number; yLabel?: string }) {
+  const sliders = config.sliders ?? [];
+  const [params, setParams] = useState<Record<string, number>>(() =>
+    Object.fromEntries(sliders.map((s) => [s.key, s.default]))
+  );
+  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    const vp: Viewport = { xMin: -4, xMax: 4, yMin: -2, yMax: 6 };
+    drawGrid(ctx, w, h, vp);
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (let x = vp.xMin; x <= vp.xMax; x += 0.05) {
+      const y = fn(x, params);
+      const p = toScreen({ x, y: Math.max(vp.yMin, Math.min(vp.yMax, y)) }, vp, w, h);
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  };
+  const ref = useCanvas(draw);
+  return (
+    <div className="space-y-3">
+      <canvas ref={ref} className="w-full rounded-xl bg-surface border" style={{ height: 280, borderColor: 'var(--border)' }} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {sliders.map((s) => (
+          <SliderControl key={s.key} label={s.label} value={params[s.key] ?? s.default} min={s.min} max={s.max} step={s.step}
+            onChange={(v) => setParams({ ...params, [s.key]: v })} />
+        ))}
+      </div>
+      {yLabel && <p className="text-xs text-content-muted">{yLabel}</p>}
+    </div>
+  );
+}
+
+function IntegralAreaGraph() {
+  const [b, setB] = useState(2);
+  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    const vp: Viewport = { xMin: 0, xMax: 4, yMin: 0, yMax: 5 };
+    drawGrid(ctx, w, h, vp);
+    const f = (x: number) => x * x;
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+    ctx.beginPath();
+    const p0 = toScreen({ x: 0, y: 0 }, vp, w, h);
+    ctx.moveTo(p0.x, p0.y);
+    for (let x = 0; x <= b; x += 0.05) {
+      const p = toScreen({ x, y: f(x) }, vp, w, h);
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.lineTo(toScreen({ x: b, y: 0 }, vp, w, h).x, p0.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= 4; x += 0.05) {
+      const p = toScreen({ x, y: f(x) }, vp, w, h);
+      if (x === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  };
+  const ref = useCanvas(draw);
+  const area = (b ** 3) / 3;
+  return (
+    <div className="space-y-3">
+      <canvas ref={ref} className="w-full rounded-xl bg-surface border" style={{ height: 280, borderColor: 'var(--border)' }} />
+      <SliderControl label="Borne supérieure b" value={b} min={0.5} max={3.5} step={0.1} onChange={setB} />
+      <p className="text-sm text-content-muted">Aire ≈ ∫₀^b x² dx = b³/3 = {area.toFixed(2)}</p>
+    </div>
+  );
+}
+
+function CircuitSim({ type }: { type: 'rc' | 'rl' | 'wave' | 'filter' | 'modulation' | 'oscillation' }) {
+  const [param, setParam] = useState(1);
+  const draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 40; x < w - 20; x++) {
+      const t = (x - 40) / (w - 60) * 4 * Math.PI;
+      let y = h / 2;
+      if (type === 'rc' || type === 'rl') y = h / 2 - 60 * (1 - Math.exp(-param * t / 4));
+      else if (type === 'oscillation') y = h / 2 - 50 * Math.exp(-0.2 * t) * Math.cos(param * t);
+      else if (type === 'wave') y = h / 2 - 40 * Math.sin(t * param);
+      else if (type === 'filter') y = h / 2 - 40 * Math.sin(t) / Math.sqrt(1 + Math.pow(param * t - 2, 2));
+      else if (type === 'modulation') y = h / 2 - 35 * (1 + 0.5 * Math.sin(0.5 * t)) * Math.sin(param * t);
+      else y = h / 2 - 50 * Math.sin(t);
+      if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillText(type.toUpperCase(), 50, 24);
+  };
+  const ref = useCanvas(draw);
+  return (
+    <div className="space-y-3">
+      <canvas ref={ref} className="w-full rounded-xl bg-surface border" style={{ height: 240, borderColor: 'var(--border)' }} />
+      <SliderControl label="Paramètre" value={param} min={0.5} max={3} step={0.1} onChange={setParam} />
+    </div>
+  );
+}
+
 // ─── Dispatcher ──────────────────────────────────────────────────
 
 export function InteractiveGraph({ config }: { config: GraphConfig }) {
   if (config.vizType === 'quadratic_tangent') return <QuadraticTangentGraph config={config} />;
   if (config.vizType === 'parametric_sin') return <ParametricSinGraph config={config} />;
+  if (config.vizType === 'sequence_terms' || config.vizType === 'sequence_limit') return <SequenceTermsGraph config={config} />;
+  if (config.vizType === 'arithmetic_sequence' || config.vizType === 'geometric_sequence') return <SequenceTermsGraph config={config} />;
+  if (config.vizType === 'limit_approach') return <ParametricSinGraph config={{ ...config, vizType: 'parametric_sin' }} />;
+  if (config.vizType === 'integral_area') return <IntegralAreaGraph />;
+  if (config.vizType === 'exponential_graph') return <ParametricGraph config={{ sliders: [{ key: 'a', label: 'a', min: 0.2, max: 2, step: 0.1, default: 1 }], vizType: 'exponential_graph' }} fn={(x, p) => Math.exp(p.a * x)} yLabel="f(x) = e^(ax)" />;
+  if (config.vizType === 'logarithm_graph') return <ParametricGraph config={{ sliders: [{ key: 'a', label: 'a', min: 0.2, max: 2, step: 0.1, default: 1 }], vizType: 'logarithm_graph' }} fn={(x, p) => x > 0.05 ? Math.log(p.a * x) : -2} yLabel="f(x) = ln(ax)" />;
+  if (config.vizType === 'function_study') return <QuadraticTangentGraph config={{ ...config, vizType: 'quadratic_tangent' }} />;
   return (
     <div className="rounded-xl bg-surface-muted p-4 text-sm text-content-muted">
-      Unknown visualization type: {config.vizType}
+      Visualisation : {config.vizType}
     </div>
   );
 }
@@ -535,9 +695,15 @@ export function InteractiveSimulation({ config }: { config: { simType: string; c
     const g = config.controls?.find((c) => c.key === 'g')?.default ?? 9.81;
     return <ProjectileSimulation initialConfig={{ v0, angle, g }} />;
   }
+  if (config.simType === 'rc_circuit') return <CircuitSim type="rc" />;
+  if (config.simType === 'rl_circuit') return <CircuitSim type="rl" />;
+  if (config.simType === 'free_oscillation' || config.simType === 'forced_oscillation') return <CircuitSim type="oscillation" />;
+  if (config.simType === 'filter_response') return <CircuitSim type="filter" />;
+  if (config.simType === 'wave_propagation') return <CircuitSim type="wave" />;
+  if (config.simType === 'modulation') return <CircuitSim type="modulation" />;
   return (
     <div className="rounded-xl bg-surface-muted p-4 text-sm text-content-muted">
-      Unknown simulation type: {config.simType}
+      Simulation : {config.simType}
     </div>
   );
 }

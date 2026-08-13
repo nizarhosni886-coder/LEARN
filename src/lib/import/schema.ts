@@ -11,6 +11,16 @@ export interface ImportExercise {
   tags?: string[];
   estimated_seconds?: number;
   is_demo?: boolean;
+  content_status?: 'unreviewed' | 'reviewed' | 'approved' | 'rejected' | 'archived';
+  source_type?: string;
+  verification_state?: string;
+  original_title?: string;
+  original_url?: string;
+  document_page?: string;
+  author?: string;
+  source_id?: string;
+  source_year?: number;
+  bac_status?: string;
 }
 
 export interface ImportLessonBlock {
@@ -18,6 +28,7 @@ export interface ImportLessonBlock {
   sort_order: number;
   data: Record<string, unknown>;
   is_demo?: boolean;
+  content_status?: 'draft' | 'pending_review' | 'approved' | 'archived';
 }
 
 export interface ImportLesson {
@@ -26,6 +37,9 @@ export interface ImportLesson {
   summary?: string;
   estimated_minutes?: number;
   is_demo?: boolean;
+  content_status?: 'draft' | 'pending_review' | 'approved' | 'archived';
+  source_document?: string;
+  source_pages?: string;
   blocks?: ImportLessonBlock[];
 }
 
@@ -34,6 +48,11 @@ export interface ImportConcept {
   name: string;
   description?: string;
   is_demo?: boolean;
+  sort_order?: number;
+  recognition_guide?: string;
+  bac_application?: string;
+  source_document?: string;
+  source_pages?: string;
   skills?: Array<{ slug: string; name: string; description?: string }>;
   lessons?: ImportLesson[];
   exercises?: ImportExercise[];
@@ -44,6 +63,7 @@ export interface ImportTopic {
   name: string;
   description?: string;
   is_demo?: boolean;
+  sort_order?: number;
   concepts?: ImportConcept[];
 }
 
@@ -52,6 +72,7 @@ export interface ImportChapter {
   name: string;
   description?: string;
   is_demo?: boolean;
+  sort_order?: number;
   topics?: ImportTopic[];
 }
 

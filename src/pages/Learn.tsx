@@ -8,9 +8,11 @@ import {
 import type { Subject, Chapter, Topic, Concept, Lesson, LessonProgress, LessonBlock } from '@/types';
 import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/ui/Feedback';
 import { LessonRenderer } from '@/components/LessonRenderer';
+import { useI18n } from '@/context/I18nContext';
 
 export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) => void; subjectId?: string }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -74,17 +76,24 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
     setLessons((prev) => ({ ...prev, ...lessonMap }));
   };
 
-  if (loading) return <LoadingState label="Loading courses..." />;
+  if (loading) return <LoadingState label={t('app.loading')} />;
   if (error) return <ErrorState message={error} />;
+
+  if (subjects.length === 0) {
+    return (
+      <div className="animate-fade-in">
+        <PageHeader title={t('learn.title')} subtitle={t('learn.subtitle')} />
+        <EmptyState title={t('learn.noSubjects')} description={t('learn.noSubjectsDesc')} />
+      </div>
+    );
+  }
 
   const getLessonProgress = (lessonId: string): LessonProgress | undefined =>
     progress.find((p) => p.lesson_id === lessonId);
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Learn" subtitle="Browse the course tree and start any lesson." />
-
-      {/* Subject tabs */}
+      <PageHeader title={t('learn.title')} subtitle={t('learn.subtitle')} />
       <div className="flex gap-2 mb-6 flex-wrap">
         {subjects.map((sub) => (
           <button
@@ -102,7 +111,7 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
       </div>
 
       {chapters.length === 0 ? (
-        <EmptyState title="No chapters yet" description="Content for this subject will appear here." />
+        <EmptyState title={t('learn.noChapters')} description={t('learn.noChaptersDesc')} />
       ) : (
         <div className="space-y-3">
           {chapters.map((chapter) => (
@@ -116,7 +125,6 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
                   <p className="font-semibold text-content">{chapter.name}</p>
                   {chapter.description && <p className="text-xs text-content-muted mt-0.5">{chapter.description}</p>}
                 </div>
-                {chapter.is_demo && <span className="badge-demo">Demo</span>}
               </button>
 
               {expandedChapter === chapter.id && (
@@ -132,7 +140,6 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
                       >
                         <ChevronRight className={`w-4 h-4 text-content-subtle transition-transform ml-2 ${expandedTopic === topic.id ? 'rotate-90' : ''}`} />
                         <span className="text-sm font-medium text-content flex-1">{topic.name}</span>
-                        {topic.is_demo && <span className="badge-demo text-[10px]">Demo</span>}
                       </button>
 
                       {expandedTopic === topic.id && (concepts[topic.id] ?? []).map((concept) => (
@@ -157,7 +164,6 @@ export function LearnPage({ onNavigate, subjectId }: { onNavigate: (p: string) =
                                   <p className="text-sm text-content group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{lesson.title}</p>
                                   <p className="text-xs text-content-subtle">{lesson.estimated_minutes} min</p>
                                 </div>
-                                {lesson.is_demo && <span className="badge-demo text-[10px]">Demo</span>}
                               </button>
                             );
                           })}
@@ -236,7 +242,6 @@ export function LessonPage({ lessonId, onNavigate }: { lessonId: string; onNavig
         <p className="text-xs text-content-subtle mb-1">{concept?.name ?? ''}</p>
         <h1 className="text-2xl font-bold text-content">{lesson.title}</h1>
         {lesson.summary && <p className="text-content-muted mt-2">{lesson.summary}</p>}
-        {lesson.is_demo && <span className="badge-demo mt-2 inline-flex">Demo content</span>}
       </div>
 
       <LessonRenderer blocks={blocks} conceptId={lesson.concept_id} />
